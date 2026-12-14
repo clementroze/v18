@@ -1,62 +1,243 @@
-import { useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import useMosaicPan from './useMosaicPan';
+import listenForStudyPinch from './studyPinch';
+import studyReturn from './studyReturn';
+import { flushSync } from 'react-dom';
+import CaseStudy from './CaseStudy';
+import ProjectArtwork from './ProjectArtwork';
+import { canvasStudies, craftTiles, galleryEntry, galleryOrigin, studyFor } from './studies';
 
-export default function App() {
-  const [count, setCount] = useState(0);
+import About from './About';
 
+function SiteNav({ label }) {
   return (
-    <main className="page-shell">
-      <header className="topbar">
-        <a className="wordmark" href="/" aria-label="React starter home">
-          <span className="wordmark-icon" aria-hidden="true">
-            R
-          </span>
-          <span>React starter</span>
-        </a>
-        <span className="version-label">READY TO BUILD</span>
-      </header>
+    <nav aria-label={label}>
+      <a href="/" aria-current={location.pathname !== "/about" ? "page" : undefined}>Work</a>
+      <a href="/about" aria-current={location.pathname === "/about" ? "page" : undefined}>About</a>
+    </nav>
+  );
+}
 
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="eyebrow">
-          <span className="status-dot" />
-          Your workspace is ready
-        </div>
-        <h1 id="hero-title">
-          A fresh start
-          <br />
-          <span>for your next idea.</span>
-        </h1>
-        <p className="hero-copy">
-          React handles the interface. Plain CSS keeps the styling yours.
-          Everything is set up so you can start building.
-        </p>
+const introWords = 'Clément designs and builds web experiences that are'.split(' ');
 
-        <div className="starter-card">
-          <div className="card-copy">
-            <span className="card-label">A tiny React interaction</span>
-            <p>Click the button to see state in action.</p>
-          </div>
-          <button
-            className="counter-button"
-            type="button"
-            onClick={() => setCount((value) => value + 1)}
-            aria-label={`Clicked ${count} ${count === 1 ? "time" : "times"}`}
-          >
-            <span>Clicks</span>
-            <strong>{count}</strong>
-            <span className="button-arrow" aria-hidden="true">
-              ↗
-            </span>
-          </button>
-        </div>
-      </section>
+const wordStep = 58;
+const headlineDuration = 640;
+const headlineDelay = index => index * wordStep + (index >= introWords.length ? 55 : 0);
+const artworkStart = .75 * (headlineDelay(introWords.length + 6) + headlineDuration);
 
-      <footer className="page-footer">
-        <span>Built with React + CSS</span>
-        <span className="footer-divider" aria-hidden="true">
-          ·
+function Introduction() {
+  function reveal(content, index) {
+    return <span className="intro-word" style={{ '--reveal-delay': headlineDelay(index) + 'ms' }}>{content}</span>;
+  }
+  function quality(icon, label, index) {
+    return <>{reveal(<img src={'/icons/' + icon + '.svg'} alt="" />, index)}{' '}{reveal(label, index + 1)}</>;
+  }
+  const qualitiesStart = introWords.length;
+  return (
+    <section className="intro" aria-labelledby="intro-title" style={{ '--headline-duration': headlineDuration + 'ms' }}>
+      <h1 id="intro-title">
+        <span className="intro-line">{introWords.map((text, index) =>
+          <Fragment key={index}>{index > 0 && ' '}{reveal(text, index)}</Fragment>
+        )}</span>{' '}
+        <span className="qualities">
+          <span>{quality('accessible', 'accessible,', qualitiesStart)}</span>{' '}
+          <span>{quality('intentional', 'intentional,', qualitiesStart + 2)}
+            {' '}{reveal('and', qualitiesStart + 4)}</span>{' '}
+          <span>{quality('beautiful', 'beautiful.', qualitiesStart + 5)}</span>
         </span>
-        <span>Make it yours.</span>
-      </footer>
+      </h1>
+    </section>
+  );
+}
+
+const terraceTiles = [...canvasStudies, ...craftTiles];
+
+function WorkCanvas({ study, closeStudy }) {
+  const plane = useMosaicPan(artworkStart);
+  const origin = study && galleryOrigin(study, galleryEntry(study, location.search));
+  return (
+    <>
+    <main className="work-two" inert={study ? true : undefined} aria-hidden={study ? true : undefined} tabIndex={0} aria-label="Work canvas. Scroll, drag, or use arrow keys to pan. Pinch, hold Command while scrolling, or use plus and minus to zoom.">
+      <div className="canvas-viewport">
+        <span className="canvas-greeting" aria-hidden="true">hi there :)</span>
+        <Introduction />
+        <section ref={plane} className="work canvas-plane" aria-label="Selected work">
+          <ul className="gallery mosaic" aria-label="Project previews">
+            {terraceTiles.map(project => {
+              const [x, y, width, height] = project.canvas;
+              return (
+                <li key={project.id} className={project.item ? 'craft-tile' : 'tile-' + project.id} style={{ '--x': x, '--y': y, '--w': width, '--h': height }}>
+                  <a className="canvas-card" data-tile={project.id} href={project.href} draggable={false}
+                    aria-label={project.item ? project.item.alt + ' — open ' + project.meta.title + ' case study' : 'Open ' + project.meta.title + ' case study'}>
+                    <ProjectArtwork study={project} />
+                    <span className="canvas-title" aria-hidden="true">{project.meta.title}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
     </main>
+    {study && <CaseStudy key={study.id} study={study} onClose={closeStudy} footer={<Footer />}
+      origin={origin} tile={terraceTiles.find(project => project.id === origin)} />}
+    </>
+  );
+}
+
+function Footer() {
+  return (
+    <footer>
+      <SiteNav label="Footer" />
+      <div><a href="https://www.linkedin.com/in/clementroze">LinkedIn</a><a href="https://x.com/TheBookie0">Twitter</a></div>
+      <div><a href="mailto:cpr58@cornell.edu">Email</a><a href="/Clement-Roze-Resume.pdf">Résumé</a></div>
+      <div><a href="https://archive.clementroze.com">Version 18 • View archive</a><span>© 2026 Clément Rozé</span></div>
+      <img className="footer-mark" width="16" height="16" src="/icons/settings.svg" alt="" />
+    </footer>
+  );
+}
+
+export default function App({ route, setRoute }) {
+  const study = studyFor(route);
+  const ref = useRef(null);
+  const flight = useRef(null);
+  const about = route === '/about';
+  const exit = useRef(null);
+  useLayoutEffect(() => {
+    // Release the outgoing fade before the destination paints.
+    exit.current?.cancel();
+    exit.current = null;
+  }, [route]);
+  const transitionStudy = useCallback((destination, historyMode, tile) => {
+    const page = ref.current;
+    const url = new URL(destination, location.origin);
+    const opening = studyFor(url.pathname);
+    const origin = page.querySelector('[data-case-origin]')?.dataset.caseOrigin;
+    const tileId = opening ? tile || galleryOrigin(opening, galleryEntry(opening, url.search)) : origin;
+    const card = tileId && page.querySelector('[data-tile="' + CSS.escape(tileId) + '"]');
+    flight.current?.cancel();
+    if (opening && card) card.dispatchEvent(new Event('canvasfreeze', { bubbles: true }));
+    const commit = () => {
+      if (historyMode === 'push') history.pushState({ fromCanvas: true, tile }, '', destination);
+      else if (historyMode === 'replace') history.replaceState(null, '', destination);
+      flushSync(() => setRoute(url.pathname));
+      if (!opening && origin) {
+        card?.dispatchEvent(new Event('canvasreturn', { bubbles: true }));
+        card?.focus({ preventScroll: true });
+      }
+    };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      commit();
+      return;
+    }
+    document.documentElement.dataset.studyMotion = opening ? 'open' : 'close';
+    const returning = opening ? null : studyReturn(page, card);
+    const bounds = opening && card?.getBoundingClientRect();
+    if (bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+      card.dataset.sharedCard = '';
+    }
+    const transition = document.startViewTransition(async () => {
+      if (flight.current !== active) return;
+      commit();
+      const images = opening ? [page.querySelector('[data-case-cover] img')] : returning.land();
+      const pending = images.filter(image => image && !image.complete);
+      if (pending.length) {
+        await Promise.race([Promise.allSettled(pending.map(image => {
+          image.loading = 'eager';
+          return image.decode();
+        })), new Promise(resolve => setTimeout(resolve, 150))]);
+      }
+    });
+    const clear = () => {
+      if (flight.current !== active) return;
+      returning?.clear();
+      card?.removeAttribute('data-shared-card');
+      delete document.documentElement.dataset.studyMotion;
+      flight.current = null;
+    };
+    const active = { cancel() { transition.skipTransition(); clear(); } };
+    flight.current = active;
+    transition.finished.finally(clear);
+  }, [setRoute]);
+  const closeStudy = useCallback(() => {
+    if (history.state?.fromCanvas) history.back();
+    else transitionStudy('/', 'replace');
+  }, [transitionStudy]);
+
+  useEffect(() => listenForStudyPinch(ref.current, closeStudy), [closeStudy]);
+
+  useEffect(() => {
+    const sync = () => {
+      exit.current?.cancel();
+      exit.current = null;
+      if (!about && (studyFor(location.pathname) || (study && location.pathname !== '/about')))
+        transitionStudy(location.pathname + location.search);
+      else setRoute(location.pathname);
+    };
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      exit.current?.cancel();
+    };
+  }, [about, study, transitionStudy]);
+  useEffect(() => () => flight.current?.cancel(), []);
+  useEffect(() => {
+    document.title = 'Clément Rozé — ' + (study ? study.meta.title : about ? 'About' : 'Work');
+  }, [about, study]);
+  function setPressOrigin(event) {
+    const link = event.target.closest('header nav a, aside nav a');
+    if (!link || event.button !== 0) return;
+    link.style.transformOrigin = event.nativeEvent.offsetX + 'px ' + event.nativeEvent.offsetY + 'px';
+  }
+
+  async function navigate(event) {
+    const link = event.target.closest('a');
+    if (!link || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+    if (link.origin !== location.origin || link.target === '_blank') return;
+    if (study && studyFor(link.pathname) && !link.hash) {
+      event.preventDefault();
+      history.replaceState(history.state, '', link.pathname);
+      setRoute(link.pathname);
+      return;
+    }
+    if (!about && (studyFor(link.pathname) || (study && link.getAttribute('href') === '/')) && !link.hash) {
+      event.preventDefault();
+      if (study) closeStudy();
+      else transitionStudy(link.pathname + link.search, 'push', link.dataset.tile);
+      return;
+    }
+    if (!['/', '/about'].includes(link.getAttribute('href'))) return;
+    event.preventDefault();
+    const destination = link.pathname;
+    if (location.pathname === destination) {
+      exit.current?.cancel();
+      exit.current = null;
+      return;
+    }
+    if (exit.current) return;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const fade = ref.current.animate([
+        { '--content-opacity': '1' },
+        { '--content-opacity': '0', offset: 0.82 },
+        { '--content-opacity': '0' },
+      ], { duration: 850, easing: 'cubic-bezier(.45, 0, .35, 1)', fill: 'forwards' });
+      exit.current = fade;
+      try {
+        await fade.finished;
+      } catch {
+        return; // Another navigation cancelled this exit.
+      }
+
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    history.pushState(null, '', destination);
+    setRoute(destination);
+  }
+  return (
+    <div ref={ref} className="page" onClick={navigate} onPointerDown={setPressOrigin}>
+      <header><SiteNav label="Primary" /></header>
+      {about ? <About /> : <WorkCanvas study={study} closeStudy={closeStudy} />}
+      {about && <Footer />}
+    </div>
   );
 }

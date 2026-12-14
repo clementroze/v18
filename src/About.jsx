@@ -1,0 +1,231 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Bio, { RevealWords } from './Bio';
+
+const sections = ['Bio', 'Work experience', 'Clients', 'Activities', 'Beyond', 'Contact'];
+const experience = [
+  ['Freelance Designer', '', 'Present'],
+  ['Design Intern', 'Rilla', '2027'],
+  ['Design Intern', 'IBM', '2026'],
+  ['Design Intern', 'frog', '2025'],
+  ['Design Intern', 'Replit', '2022 - 2024'],
+];
+const clients = [
+  'Google', 'Microsoft', 'frog', 'Rilla', 'General Counsel AI', 'Replit',
+  'Monarcha', 'Deadline', 'ROZE Clinics', 'Hyperform', 'OSS Capital',
+];
+const activities = [
+  ['Design Consulting at Cornell', '', 'Project Manager, Instructor, Vice President'],
+  ['Cornell Digital Tech & Innovation', '', 'Designer'],
+  ['Cornell UX Design', '', 'Newsletter Lead'],
+  ['WVBR 93.5 FM', '', 'Web Director'],
+];
+const beyond = {
+  'How did I get here?': "My journey started in 7th grade, when we were learning Python as part of a CS class. I always found it fascinating how typing a few commands would lead to outputs on the black terminal screen. The following year, we did a module on HTML/CSS/JS and that felt like an even bigger leap! Instead of just white text on the black terminal screen, you could create shapes, colors, images, and more! I enjoyed it so much that I started exploring web design more deeply, which eventually led me to discover the world of UI/UX design.\n\nSince then, design has been my main focus, but I've always kept the technical side close. Being able to actually build what I design feels like a superpower that closes the gap between an idea and a finished product.\n\nThat mindset led me to my first professional experience: interning at Replit at 15 years old. I spent three years there, working during the summers and part-time throughout high school, and those years shaped me immensely. They deepened my technical knowledge and I consider many of my design opinions to have been formed at Replit.\n\nI still remember the first time I shipped code to production. It was a one-line change: adding an icon to a button component. Tiny in scope, but incredibly meaningful to me. Seeing something I had contributed become part of a real product—and being able to point to that specific change—was just so rewarding!",
+  "Design is broad. What's my corner of it?": "I've always been drawn to the visual and systemic side of things. I love making interfaces that feel polished and intentional, but I also enjoy the underlying structure that makes them consistent and scalable.\n\nI'm most at home with things like high-fidelity mockups, design systems, and accessibility. Getting the details right (eg: color tokens, type scales, spacing systems, interaction states) is genuinely satisfying to me because those small decisions compound. Most users won't consciously notice them, but together they're what make an interface feel intuitive and polished.\n\nRecently, I've also gained an interest in the orchestration side: pulling together user and business needs, design constraints, engineering resources, and edge cases into something coherent.",
+  'Hot takes': [
+    'The Poppins font is an abomination',
+    'Helvetica is king',
+    'Designers should code and ship to production (at least once)',
+    'Keyboard shortcuts are the ultimate productivity hack',
+    'Every app needs a "Remind me in X hours" button (like the Slack feature)',
+    'School should teach how to type fast',
+    'A 2 hour lunch break is sacred',
+    'Your personal site is your hardest client',
+    "High agency is the most underrated work attribute; do what you say you'll do, and do it well",
+    'Honest feedback is a gift, but most people are too scared to give it',
+    'Less border radius is better',
+    'Naming things in a design system is 40% of the work',
+    'People should respond to messages faster',
+    'You should switch browsers every couple of months because variety is the spice of life',
+    'Most importantly: never trust a bulleted list of hot takes!',
+  ],
+  Sports: "I've made it a goal to try out at least 1 new sport every semester at Cornell! So far: ping pong, fencing, bowling, rock-climbing, wilderness first aid training, tennis, sailing. Let me know what I should try next!\n\nI also enjoy going to the gym regularly: it’s the best reset after a full day of staring at screens.",
+  Shows: "I've started watching a lot more television lately, both series and films, and I've found myself drawn to a very specific kind of storytelling.\n\nMy favorite genre sits somewhere between psychological thriller and surreal horror. Think Severance, Backrooms, Pluribus, and Silo. The more unsettling, the better!",
+  Community: "Giving back matters a lot to me. I've found real joy in teaching — whether that's TAing an [intro web design course at Bowers](https://classes.cornell.edu/browse/roster/FA26/class/INFO/1300) or mentoring students through my [design club](https://designconsultingcornell.com/).\n\nMy goal as a teacher is to pass on the same curiosity that got me into this field in the first place. I wouldn't be here without the people who took the time to show me things, and that still shapes how I work today.",
+};
+
+function Entries({ title, entries }) {
+  return <section id={title.toLowerCase().replace(' ', '-')}>
+    <h2>{title}</h2>
+    <dl>{entries.map(([role, company, detail]) => <div key={role + company}>
+      <dt>{role}{company && <><br />{company}</>}</dt><dd>{detail}</dd>
+    </div>)}</dl>
+  </section>;
+}
+
+export default function About() {
+  const [active, setActive] = useState('bio');
+  const reader = useRef(null);
+  useLayoutEffect(() => {
+    const page = reader.current.closest('.page');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || !window.IntersectionObserver) return;
+    const pieces = page.querySelectorAll(
+      'aside a, .bio-paragraph > span, .reader h2, .reader dt, .reader dd, .client-list li, .reader summary, .beyond-copy :is(p, li) span, .contact-links a, footer a, footer span'
+    );
+    const nextStart = new Map();
+    const bio = page.querySelector('#bio');
+    let rate = 1;
+    let previousY = window.scrollY;
+    let sampledAt = performance.now();
+    let clockAt = sampledAt;
+    let clock = 0;
+    let frame = 0;
+
+    // Schedule stagger and motion on the same clock, including reveals already queued.
+    function revealTime(now) {
+      return clock + (now - clockAt) * rate;
+    }
+
+    function applyRate() {
+      for (const animation of page.getAnimations({ subtree: true })) {
+        if (animation.animationName === 'about-text-rise' || animation.animationName === 'text-focus-in' || animation.animationName === 'about-divider-fade') {
+          animation.updatePlaybackRate(rate);
+        }
+      }
+    }
+
+    function sampleScroll(now) {
+      const elapsed = Math.min(50, Math.max(1, now - sampledAt));
+      const y = window.scrollY;
+      const speed = Math.abs(y - previousY) / elapsed;
+      const targetRate = 1 + 0.55 * Math.min(1, speed / 2.5);
+      const smoothing = targetRate > rate ? 48 : 150;
+      let nextRate = rate + (targetRate - rate) * (1 - Math.exp(-elapsed / smoothing));
+      if (targetRate === 1 && nextRate < 1.015) nextRate = 1;
+      clock = revealTime(now);
+      clockAt = sampledAt = now;
+      previousY = y;
+      if (rate !== nextRate) {
+        rate = nextRate;
+        applyRate();
+      }
+      frame = rate > 1 ? requestAnimationFrame(sampleScroll) : 0;
+    }
+
+    function trackScroll() {
+      if (!frame) frame = requestAnimationFrame(sampleScroll);
+    }
+
+    function reveal(entries, observer) {
+      const now = revealTime(performance.now());
+      const lineStarts = new Map();
+      const orderedEntries = [...entries].sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      for (const { target, intersectionRatio, boundingClientRect } of orderedEntries) {
+        if (intersectionRatio < 0.15) continue;
+        const group = target.closest('.beyond-copy, section, aside, header, footer');
+        const byLine = group.id === 'bio' || group.matches('.beyond-copy');
+        // All words on the same visual line share an entrance.
+        const line = boundingClientRect.top;
+        let start = byLine ? lineStarts.get(line) : undefined;
+        if (start === undefined) {
+          // Let the last queued bio line finish before starting Work experience.
+          const nextBioLine = nextStart.get(bio);
+          const afterBio = group.id === 'work-experience' && nextBioLine !== undefined
+            ? nextBioLine + 600
+            : 0;
+          start = Math.max(now, nextStart.get(group) ?? 0, afterBio);
+          nextStart.set(group, start + (byLine ? 115 : 76));
+          if (byLine) lineStarts.set(line, start);
+        }
+        const timingOwner = target.matches('summary') ? target.parentElement : target;
+        timingOwner.style.setProperty('--reveal-delay', Math.round(start - now) + 'ms');
+        target.dataset.reveal = 'enter';
+        observer.unobserve(target);
+      }
+      if (rate > 1) applyRate();
+    }
+    const observer = new IntersectionObserver(reveal, { rootMargin: '0px 0px -36px', threshold: 0.15 });
+    // Footer links can sit in the last few pixels of the scrollable page.
+    const footerObserver = new IntersectionObserver(reveal, { threshold: 0.15 });
+    for (const piece of pieces) {
+      // Closed accordions animate on open instead of on scroll.
+      if (piece.matches('details:not([open]) .beyond-copy span')) continue;
+      piece.dataset.reveal = 'waiting';
+      if (piece.closest('footer')) footerObserver.observe(piece);
+      else observer.observe(piece);
+    }
+    // Opening an accordion uses the case study's text focus-in (shorter, softer blur), one paragraph or bullet at a time.
+    function onToggle(event) {
+      if (!event.target.matches('details[open]')) return;
+      for (const word of event.target.querySelectorAll('.beyond-copy span[data-reveal]')) {
+        observer.unobserve(word);
+        delete word.dataset.reveal;
+        word.style.removeProperty('--reveal-delay');
+      }
+      event.target.querySelectorAll('.beyond-copy :is(p, li)').forEach((item, index) => item.animate(
+        [
+          { opacity: 0, filter: 'blur(2px)', translate: '0 clamp(4px, .3em, 8px)' },
+          { opacity: 1, filter: 'blur(0)', translate: '0 0' },
+        ],
+        { duration: 280, delay: index * 16, easing: 'cubic-bezier(.32,.12,.28,1)', fill: 'backwards' }
+      ));
+    }
+    function clear() {
+      window.removeEventListener('scroll', trackScroll);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      footerObserver.disconnect();
+      for (const piece of pieces) {
+        delete piece.dataset.reveal;
+        const timingOwner = piece.matches('summary') ? piece.parentElement : piece;
+        timingOwner.style.removeProperty('--reveal-delay');
+      }
+    }
+    window.addEventListener('scroll', trackScroll, { passive: true });
+    page.addEventListener('toggle', onToggle, true);
+    motion.addEventListener('change', clear);
+    return () => {
+      clear();
+      page.removeEventListener('toggle', onToggle, true);
+      motion.removeEventListener('change', clear);
+    };
+  }, []);
+  useEffect(() => {
+    const pane = reader.current;
+    function update() {
+      const start = 0;
+      const passed = [...pane.children].filter(section => section.getBoundingClientRect().top <= start + 48);
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      setActive(atEnd ? 'contact' : passed.at(-1)?.id || 'bio');
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  return <main className="about">
+    <aside aria-label="Section index">
+      <nav aria-label="About sections">{sections.map(title => {
+      const id = title.toLowerCase().replace(' ', '-');
+      return <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{title}</a>;
+    })}</nav>
+    </aside>
+    <article ref={reader} className="reader" aria-label="About Clément">
+      <Bio />
+      <Entries title="Work experience" entries={experience} />
+      <section id="clients" aria-labelledby="clients-title">
+        <h2 id="clients-title">Clients</h2>
+        <ul className="client-list">
+          {clients.map(client => <li key={client}>{client}</li>)}
+        </ul>
+      </section>
+      <Entries title="Activities" entries={activities} />
+      <section id="beyond"><h2>Beyond</h2>{Object.entries(beyond).map(([title, copy]) =>
+        <details key={title} open={title === 'Sports'}><summary>{title}</summary><div className="beyond-copy">{Array.isArray(copy)
+          ? <ul>{copy.map(item => <li key={item}><RevealWords copy={item} /></li>)}</ul>
+          : <p><RevealWords copy={copy} /></p>}</div></details>
+      )}</section>
+      <section id="contact"><h2>Contact</h2><div className="contact-links">
+        <a href="https://www.linkedin.com/in/clementroze">LinkedIn</a>
+        <a href="https://x.com/TheBookie0">Twitter</a>
+        <a href="mailto:cpr58@cornell.edu">Email</a>
+        <a href="/Clement-Roze-Resume.pdf">Résumé</a>
+        <a href="https://replit.com/@TheBookie0">Replit</a>
+      </div></section>
+    </article>
+  </main>;
+}

@@ -1,0 +1,257 @@
+.cs-video {
+  --focus-ring: #3b82f6;
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+.cs-video video {
+  cursor: pointer;
+}
+
+.cs-video:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.cs-video--fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.cs-video[popover] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.cs-video.cs-video--fullscreen video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+}
+
+.cs-video__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 28px 32px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.3;
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cs-video__controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 0 0 var(--radius-img) var(--radius-img);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  line-height: normal;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  pointer-events: none;
+}
+
+.cs-video:hover .cs-video__controls,
+.cs-video:focus-within .cs-video__controls {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.cs-video__play {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+
+.cs-video__play:hover {
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(4px);
+}
+
+.cs-video__play:active {
+  transform: scale(0.94);
+}
+
+.cs-video__play:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cs-video__play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  display: block;
+}
+
+.cs-video__scrub {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  cursor: crosshair;
+}
+
+.cs-video__scrubber {
+  width: 100%;
+  display: block;
+  min-width: 0;
+  box-sizing: content-box;
+  height: 4px;
+  padding: 14px 0;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  --cs-video-track-background: linear-gradient(
+    to right,
+    #fff 0%,
+    #fff var(--cs-video-progress, 0%),
+    rgba(255, 255, 255, 0.3) var(--cs-video-progress, 0%),
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  background: transparent;
+  border-radius: 999px;
+  cursor: crosshair;
+  opacity: 0;
+  transition:
+    height 120ms ease,
+    opacity 160ms ease;
+}
+
+.cs-video:hover .cs-video__scrubber,
+.cs-video:focus-within .cs-video__scrubber,
+.cs-video__scrubber:focus-visible {
+  opacity: 1;
+}
+
+.cs-video__scrubber:active {
+  height: 6px;
+}
+
+.cs-video__scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+  border: none;
+  cursor: crosshair;
+}
+
+.cs-video__scrubber::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  background: transparent;
+  border: none;
+  cursor: crosshair;
+}
+
+.cs-video__scrubber::-webkit-slider-runnable-track {
+  height: 100%;
+  background: var(--cs-video-track-background);
+  cursor: crosshair;
+  border-radius: 999px;
+}
+
+.cs-video__scrubber::-moz-range-track {
+  height: 100%;
+  background: var(--cs-video-track-background);
+  cursor: crosshair;
+  border-radius: 999px;
+}
+
+.cs-video__scrubber:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.cs-video__ghost {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  translate: -50% -50%;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    width 120ms ease,
+    height 120ms ease;
+}
+
+.cs-video__scrubber:is(:hover, :active) + .cs-video__ghost {
+  visibility: visible;
+}
+
+.cs-video__scrubber:active + .cs-video__ghost {
+  width: 4px;
+  height: 32px;
+}
+
+.cs-video__time {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 0 20px #000;
+}
+
+@media (max-width: 768px) {
+  .cs-video__label { font-size: var(--m-label); }
+  .cs-video__controls { gap: 6px; padding: 8px; }
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .cs-video__controls, .cs-video__scrubber {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-video * { transition: none; }
+}
