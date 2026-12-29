@@ -87,7 +87,7 @@ function StudySection({ section }) {
   return rows;
 }
 
-function CloseButton({ onClose }) {
+function CloseButton({ onClose, label = 'Close case study', className = '' }) {
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || event.buttons) return;
     const button = event.currentTarget;
@@ -101,13 +101,13 @@ function CloseButton({ onClose }) {
     event.currentTarget.style.removeProperty('--close-y');
   }
 
-  return <button className="craft-close" type="button" onClick={onClose} aria-label="Close case study"
+  return <button className={'craft-close ' + className} type="button" onClick={onClose} aria-label={label}
     onPointerMove={followPointer} onPointerLeave={reset} onPointerCancel={reset}>
     <span aria-hidden="true" />
   </button>;
 }
 
-export default function CaseStudy({ study, origin, tile, onClose, footer }) {
+export default function CaseStudy({ study, origin, tile, fromList, onClose, footer }) {
   const { meta, sections } = study;
   const galleryOnly = study.media && !study.hasArticle;
   const contents = useMemo(() => [{ id: 'info', title: 'Info' }, ...sections], [sections]);
@@ -154,12 +154,7 @@ export default function CaseStudy({ study, origin, tile, onClose, footer }) {
           </div>}
           <h1 id="case-heading" ref={heading} tabIndex={-1}>{meta.title}</h1>
           {meta.date && <p className="study-date">{meta.date}</p>}
-          {meta.subtitle && <p className="study-subtitle">{meta.subtitle}</p>}
           <div className="study-summary" id="info">{meta.about.map((text, i) => <p key={i}>{inline(text)}</p>)}</div>
-          {(meta.role || meta.type) && <dl className="study-facts">
-            {meta.role && <div><dt>Role</dt><dd>{meta.role}</dd></div>}
-            {meta.type && <div><dt>Focus</dt><dd>{meta.type}</dd></div>}
-          </dl>}
           {(finalDesigns || study.whyNoAI.length > 0) && <div className="study-actions">
             {finalDesigns && <a href={'#' + finalDesigns.id} onClick={follow}>View final designs <img src="/icons/arrow-black.svg" width="18" height="18" alt="" /></a>}
             {study.whyNoAI.length > 0 && <button type="button" onClick={() => dialog.current.showModal()}>Why couldn’t AI do this?</button>}
@@ -172,7 +167,7 @@ export default function CaseStudy({ study, origin, tile, onClose, footer }) {
           {sections.map(section => <StudySection key={section.id} section={section} />)}
         </div></div>
       </article>}
-      {study.media && <CraftGallery items={study.media}
+      {study.media && <CraftGallery items={study.media} fromList={fromList}
         lead={galleryOnly && study.canvas ? study : null}
         selected={galleryOnly ? tile?.item : null} />}
     </div>
@@ -180,9 +175,13 @@ export default function CaseStudy({ study, origin, tile, onClose, footer }) {
     <CloseButton onClose={onClose} />
     {study.whyNoAI.length > 0 && <dialog ref={dialog} className="study-dialog" aria-labelledby="why-title"
       onClose={() => dialog.current?.querySelectorAll('video').forEach(video => video.pause())}
-      onClick={event => { if (event.target.closest('a[href^="#"]')) dialog.current.close(); }}>
+      onClick={event => {
+        if (event.target.closest('a[href^="#"]')) { dialog.current.close(); return; }
+        const bounds = dialog.current.getBoundingClientRect();
+        if (event.target === dialog.current && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.current.close();
+      }}>
       <header><h2 id="why-title">Why couldn’t AI do this?</h2>
-        <button type="button" onClick={() => dialog.current.close()} aria-label="Close explanation">×</button></header>
+        <CloseButton className="study-dialog__close" onClose={() => dialog.current.close()} label="Close explanation" /></header>
       {study.whyNoAI.map((block, i) => <Block key={i} block={block} />)}
     </dialog>}
     <div className="study-footer" ref={footerRef}>{footer}</div>

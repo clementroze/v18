@@ -8,11 +8,10 @@ export type Meta = {
   cover?: string;
   coverAlt?: string;
   date?: string;
+  category?: string;
   showAIButton?: string;
   title: string;
   subtitle: string;
-  role: string;
-  type: string;
   about: string[];
   /**
    * Optional. Powers the "Why couldn't AI do this?" side panel button next to

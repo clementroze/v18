@@ -3,13 +3,12 @@ slug: gcai
 title: General Counsel AI
 subtitle: Building the design foundation for an AI legal platform.
 homeDescription: Design foundation for an AI legal platform.
-role: Lead Product Designer
-type: Product design, Brand identity, Design systems, Prototyping
 tile: gray
 canvas: 270, 360, 434, 344
 order: 4
 cover: /work-2/gc-ai.webp
 coverAlt: GC AI legal research chat on a tablet
+category: Freelance
 date: 2024 - 26
 accent: #003047
 about:

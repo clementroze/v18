@@ -3,13 +3,12 @@ slug: microsoft
 title: Microsoft
 subtitle: Copilot-powered B2B sales tools designed for Gen Z buyers.
 homeDescription: AI-powered B2B tools for Gen Z buyers.
-role: Lead Designer & PM of 6 consultants
-type: DCC Collaboration
 tile: microsoft
 canvas: -180, 270, 434, 254
 order: 8
 cover: /studies/microsoft/cover.webp
 coverAlt: Microsoft Copilot for Sales customer research and product screens
+category: Consulting
 date: Spring 2025
 accent: #00a651
 about:

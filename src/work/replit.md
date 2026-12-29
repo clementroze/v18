@@ -3,13 +3,12 @@ slug: replit
 title: Replit
 subtitle: Fostering polish, revamping design systems, building marketing pages.
 homeDescription: Polish, design systems, and marketing pages.
-role: Product Design & Marketing Intern
-type: Product Design, Marketing, Front-end development
 tile: orange
 canvas: 810, 90, 614, 254
 order: 2
 cover: /work-2/replit.webp
 coverAlt: A montage of Replit careers, AI, and about pages
+category: Internship
 date: 2022 - 24
 accent: #ff3d00
 about:

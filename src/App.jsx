@@ -1,5 +1,8 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import PillSwitch from './PillSwitch';
+import VersionStack from './VersionStack';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import useMosaicPan from './useMosaicPan';
+import WorkRows from './WorkRows';
 import listenForStudyPinch from './studyPinch';
 import studyReturn from './studyReturn';
 import { flushSync } from 'react-dom';
@@ -25,7 +28,7 @@ const headlineDuration = 640;
 const headlineDelay = index => index * wordStep + (index >= introWords.length ? 55 : 0);
 const artworkStart = .75 * (headlineDelay(introWords.length + 6) + headlineDuration);
 
-function Introduction() {
+function Introduction({ id = 'intro-title' }) {
   function reveal(content, index) {
     return <span className="intro-word" style={{ '--reveal-delay': headlineDelay(index) + 'ms' }}>{content}</span>;
   }
@@ -34,8 +37,8 @@ function Introduction() {
   }
   const qualitiesStart = introWords.length;
   return (
-    <section className="intro" aria-labelledby="intro-title" style={{ '--headline-duration': headlineDuration + 'ms' }}>
-      <h1 id="intro-title">
+    <section className="intro" aria-labelledby={id} style={{ '--headline-duration': headlineDuration + 'ms' }}>
+      <h1 id={id}>
         <span className="intro-line">{introWords.map((text, index) =>
           <Fragment key={index}>{index > 0 && ' '}{reveal(text, index)}</Fragment>
         )}</span>{' '}
@@ -53,11 +56,19 @@ function Introduction() {
 const terraceTiles = [...canvasStudies, ...craftTiles];
 
 function WorkCanvas({ study, closeStudy }) {
-  const plane = useMosaicPan(artworkStart);
+  const [layout, setLayout] = useState('initial');
+  const rows = layout === 'row';
+  const offsets = useRef({ grid: 0, row: null });
+  const plane = useMosaicPan(artworkStart, offsets);
+  function changeLayout(next) {
+    if ((next === 'row') === rows) return;
+    plane.current.dispatchEvent(new Event('canvasfreeze', { bubbles: true }));
+    setLayout(next);
+  }
   const origin = study && galleryOrigin(study, galleryEntry(study, location.search));
   return (
     <>
-    <main className="work-two" inert={study ? true : undefined} aria-hidden={study ? true : undefined} tabIndex={0} aria-label="Work canvas. Scroll, drag, or use arrow keys to pan. Pinch, hold Command while scrolling, or use plus and minus to zoom.">
+    <main className="work-two work-grid" data-layout={layout} inert={study || rows ? true : undefined} tabIndex={0} aria-label="Work canvas. Scroll, drag, or use arrow keys to pan. Pinch, hold Command while scrolling, or use plus and minus to zoom.">
       <div className="canvas-viewport">
         <span className="canvas-greeting" aria-hidden="true">hi there :)</span>
         <Introduction />
@@ -79,8 +90,13 @@ function WorkCanvas({ study, closeStudy }) {
         </section>
       </div>
     </main>
+    {rows && <WorkRows study={study} offsets={offsets} footer={<Footer />}><Introduction id="row-intro-title" /></WorkRows>}
+    {!study && <PillSwitch label="Work layout">
+      <button type="button" aria-pressed={!rows} onClick={() => changeLayout('grid')}>Grid</button>
+      <button type="button" aria-pressed={rows} onClick={() => changeLayout('row')}>Row</button>
+    </PillSwitch>}
     {study && <CaseStudy key={study.id} study={study} onClose={closeStudy} footer={<Footer />}
-      origin={origin} tile={terraceTiles.find(project => project.id === origin)} />}
+      fromList={rows} origin={origin} tile={terraceTiles.find(project => project.id === origin)} />}
     </>
   );
 }
@@ -88,16 +104,24 @@ function WorkCanvas({ study, closeStudy }) {
 function Footer() {
   return (
     <footer>
-      <SiteNav label="Footer" />
-      <div><a href="https://www.linkedin.com/in/clementroze">LinkedIn</a><a href="https://x.com/TheBookie0">Twitter</a></div>
-      <div><a href="mailto:cpr58@cornell.edu">Email</a><a href="/Clement-Roze-Resume.pdf">Résumé</a></div>
-      <div><a href="https://archive.clementroze.com">Version 18 • View archive</a><span>© 2026 Clément Rozé</span></div>
-      <img className="footer-mark" width="16" height="16" src="/icons/settings.svg" alt="" />
+      <nav aria-label="Contact">
+        <span>Contact</span>
+        <a href="mailto:cpr58@cornell.edu">Email</a>
+        <a href="https://x.com/TheBookie0">Twitter</a>
+        <a href="https://dribbble.com/clementroze">Dribbble</a>
+        <a href="https://www.linkedin.com/in/clementroze">LinkedIn</a>
+        <a href="/Clement-Roze-Resume.pdf">Résumé</a>
+      </nav>
+      <div className="footer-archive">
+        <VersionStack />
+        <span>© 2026 Clément Rozé</span>
+      </div>
     </footer>
   );
 }
 
-export default function App({ route, setRoute }) {
+export default function App() {
+  const [route, setRoute] = useState(location.pathname);
   const study = studyFor(route);
   const ref = useRef(null);
   const flight = useRef(null);
@@ -114,7 +138,9 @@ export default function App({ route, setRoute }) {
     const opening = studyFor(url.pathname);
     const origin = page.querySelector('[data-case-origin]')?.dataset.caseOrigin;
     const tileId = opening ? tile || galleryOrigin(opening, galleryEntry(opening, url.search)) : origin;
-    const card = tileId && page.querySelector('[data-tile="' + CSS.escape(tileId) + '"]');
+    const rows = page.querySelector('.work-rows');
+    const card = !rows && tileId ? page.querySelector('[data-tile="' + CSS.escape(tileId) + '"]') : null;
+    const row = rows && origin && rows.querySelector('[data-row-origin="' + CSS.escape(origin) + '"]');
     flight.current?.cancel();
     if (opening && card) card.dispatchEvent(new Event('canvasfreeze', { bubbles: true }));
     const commit = () => {
@@ -123,7 +149,7 @@ export default function App({ route, setRoute }) {
       flushSync(() => setRoute(url.pathname));
       if (!opening && origin) {
         card?.dispatchEvent(new Event('canvasreturn', { bubbles: true }));
-        card?.focus({ preventScroll: true });
+        (row || card)?.focus({ preventScroll: true });
       }
     };
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -131,7 +157,7 @@ export default function App({ route, setRoute }) {
       return;
     }
     document.documentElement.dataset.studyMotion = opening ? 'open' : 'close';
-    const returning = opening ? null : studyReturn(page, card);
+    const returning = opening || rows ? null : studyReturn(page, card);
     const bounds = opening && card?.getBoundingClientRect();
     if (bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
       card.dataset.sharedCard = '';
@@ -139,7 +165,7 @@ export default function App({ route, setRoute }) {
     const transition = document.startViewTransition(async () => {
       if (flight.current !== active) return;
       commit();
-      const images = opening ? [page.querySelector('[data-case-cover] img')] : returning.land();
+      const images = opening ? [page.querySelector('[data-case-cover] img')] : returning?.land() ?? [];
       const pending = images.filter(image => image && !image.complete);
       if (pending.length) {
         await Promise.race([Promise.allSettled(pending.map(image => {
@@ -185,7 +211,7 @@ export default function App({ route, setRoute }) {
     document.title = 'Clément Rozé — ' + (study ? study.meta.title : about ? 'About' : 'Work');
   }, [about, study]);
   function setPressOrigin(event) {
-    const link = event.target.closest('header nav a, aside nav a');
+    const link = event.target.closest('header nav a, aside nav button');
     if (!link || event.button !== 0) return;
     link.style.transformOrigin = event.nativeEvent.offsetX + 'px ' + event.nativeEvent.offsetY + 'px';
   }

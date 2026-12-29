@@ -1,3 +1,5 @@
+import { layoutSwitchThreshold } from './useMosaicPan';
+import PillSwitch from './PillSwitch';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Bio, { RevealWords } from './Bio';
 
@@ -56,12 +58,13 @@ function Entries({ title, entries }) {
 export default function About() {
   const [active, setActive] = useState('bio');
   const reader = useRef(null);
+  const scrollingTo = useRef(null);
   useLayoutEffect(() => {
     const page = reader.current.closest('.page');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches || !window.IntersectionObserver) return;
     const pieces = page.querySelectorAll(
-      'aside a, .bio-paragraph > span, .reader h2, .reader dt, .reader dd, .client-list li, .reader summary, .beyond-copy :is(p, li) span, .contact-links a, footer a, footer span'
+      '.bio-paragraph > span, .reader h2, .reader dt, .reader dd, .client-list li, .reader summary, .beyond-copy :is(p, li) span, .contact-links a, footer a, footer span'
     );
     const nextStart = new Map();
     const bio = page.querySelector('#bio');
@@ -79,7 +82,7 @@ export default function About() {
 
     function applyRate() {
       for (const animation of page.getAnimations({ subtree: true })) {
-        if (animation.animationName === 'about-text-rise' || animation.animationName === 'text-focus-in' || animation.animationName === 'about-divider-fade') {
+        if (animation.animationName === 'text-focus-in' || animation.animationName === 'about-divider-fade') {
           animation.updatePlaybackRate(rate);
         }
       }
@@ -183,26 +186,47 @@ export default function About() {
   }, []);
   useEffect(() => {
     const pane = reader.current;
+    const about = pane.parentElement;
+    const footer = about.nextElementSibling;
     function update() {
-      const start = 0;
-      const passed = [...pane.children].filter(section => section.getBoundingClientRect().top <= start + 48);
-      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
-      setActive(atEnd ? 'contact' : passed.at(-1)?.id || 'bio');
+      const nearFooter = footer.getBoundingClientRect().top <= window.innerHeight + 24;
+      about.toggleAttribute('data-scrolled', window.scrollY >= layoutSwitchThreshold && !nearFooter);
+      const start = parseFloat(getComputedStyle(pane.firstElementChild).scrollMarginTop) || 48;
+      const passed = [...pane.children].filter(section => section.getBoundingClientRect().top <= start + 2);
+      const atEnd = pane.lastElementChild.getBoundingClientRect().top <= Math.max(start + 2, window.innerHeight * .25);
+      const current = atEnd ? 'contact' : passed.at(-1)?.id || 'bio';
+      if (scrollingTo.current !== null) {
+        clearTimeout(scrollingTo.current);
+        scrollingTo.current = setTimeout(() => {
+          scrollingTo.current = null;
+          setActive(current);
+        }, 120);
+      } else {
+        setActive(current);
+      }
     }
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
     return () => {
+      clearTimeout(scrollingTo.current);
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
   }, []);
   return <main className="about">
     <aside aria-label="Section index">
-      <nav aria-label="About sections">{sections.map(title => {
+      <PillSwitch navigation label="About sections">{sections.map(title => {
       const id = title.toLowerCase().replace(' ', '-');
-      return <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{title}</a>;
-    })}</nav>
+      return <button key={id} type="button" onClick={() => {
+        // Keep the selector on the destination while passing intermediate sections.
+        clearTimeout(scrollingTo.current);
+        scrollingTo.current = setTimeout(() => { scrollingTo.current = null; }, 250);
+        setActive(id);
+        if (location.hash !== '#' + id) history.pushState(history.state, '', '#' + id);
+        document.getElementById(id)?.scrollIntoView({ block: 'start' });
+      }} aria-current={active === id ? 'location' : undefined}>{title}</button>;
+    })}</PillSwitch>
     </aside>
     <article ref={reader} className="reader" aria-label="About Clément">
       <Bio />

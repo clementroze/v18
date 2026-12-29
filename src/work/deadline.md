@@ -1,5 +1,6 @@
 ---
 title: Deadline
+category: Freelance
 date: 2024 - 26
 tile: blue
 canvas: 990, 360, 434, 254

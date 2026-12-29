@@ -2,16 +2,18 @@ import { useLayoutEffect, useRef } from 'react';
 import ProjectArtwork from './ProjectArtwork';
 import CaseStudyVideo from './CaseStudyVideo';
 
-export default function CraftGallery({ items, lead, selected }) {
+export default function CraftGallery({ items, lead, selected, fromList }) {
   const target = useRef(null);
   useLayoutEffect(() => {
+    // A row opens the project introduction, even when its first image is the return target.
+    if (fromList) return;
     const piece = target.current;
     if (!piece) return;
     const reader = piece.closest('.case-study');
     const bounds = piece.getBoundingClientRect();
     const inset = Math.max(84, (reader.clientHeight - bounds.height) / 2);
     reader.scrollTop += bounds.top - reader.getBoundingClientRect().top - inset;
-  }, [selected]);
+  }, [selected, fromList]);
 
   return <section className="study-gallery" aria-label="Project gallery">
     {lead && <div ref={!selected ? target : null} className={'case-cover tile-' + lead.id} data-return-tile={lead.id} data-case-cover={!selected || undefined}

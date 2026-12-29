@@ -7,6 +7,7 @@ const maxFlickSpeed = 2.4; // CSS pixels per millisecond
 const glideProjection = 135; // milliseconds of travel at release speed
 const springDuration = 560;
 const greetingThreshold = 600;
+export const layoutSwitchThreshold = 64;
 
 function axis() {
   return { position: 0, min: 0, max: 0 };
@@ -44,7 +45,7 @@ function panSpring(axis, velocity) {
   };
 }
 
-export default function useMosaicPan(artworkStart) {
+export default function useMosaicPan(artworkStart, offsets) {
   const ref = useRef(null);
   useEffect(() => {
     const plane = ref.current;
@@ -71,6 +72,8 @@ export default function useMosaicPan(artworkStart) {
     const header = surface.parentElement.querySelector(':scope > header');
 
     function paint() {
+      offsets.current.grid = -y.position;
+      surface.toggleAttribute('data-scrolled', offsets.current.grid >= layoutSwitchThreshold);
       header.style.setProperty('--work-nav-shade', Math.min(1, Math.max(0, -y.position / 64)));
       intro.style.transform = 'translateY(' + y.position + 'px)';
       plane.style.transform = 'translate3d(' + x.position + 'px, ' + y.position + 'px, 0) scale(' + scale + ')';
@@ -391,6 +394,6 @@ export default function useMosaicPan(artworkStart) {
       reveal.disconnect();
       controller.abort();
     };
-  }, [artworkStart]);
+  }, [artworkStart, offsets]);
   return ref;
 }

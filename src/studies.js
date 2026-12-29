@@ -41,7 +41,10 @@ for (const group of craftGroups) {
   study.media = group.items;
 }
 
-export const craftTiles = studies.filter(study => !(study.hasArticle && study.canvas)).flatMap(study => (study.media || []).map(item => {
+const craftStudies = studies.filter(study => study.media?.length && !(study.hasArticle && study.canvas));
+export const workStudies = [...new Set([...canvasStudies, ...craftStudies])];
+
+export const craftTiles = craftStudies.flatMap(study => study.media.map(item => {
   const [column, row, width, height] = item.grid;
   return {
     id: 'craft-' + item.id,

@@ -3,13 +3,12 @@ slug: frog
 title: frog
 subtitle: Designing the next-generation mobile commodity trading platform.
 homeDescription: Next-gen mobile commodity trading platform.
-role: Design Intern
-type: Research, UX design, Prototyping, Client presentation
 tile: purple
 canvas: 720, 360, 254, 524
 order: 5
 cover: /work-2/frog-figma.webp
 coverAlt: A phone showing corn offers and bids on the Egyptian grain exchange
+category: Internship
 date: Summer 2025
 accent: #ad00e6
 about:

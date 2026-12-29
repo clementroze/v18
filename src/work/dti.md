@@ -1,5 +1,6 @@
 ---
 title: Cornell DTI
+category: Student organization
 date: 2025
 tile: green
 order: 3

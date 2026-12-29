@@ -1,5 +1,6 @@
 ---
 title: iWater
+category: Personal project
 date: 2022
 tile: red
 canvas: 450, 720, 254, 254

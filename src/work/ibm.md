@@ -3,13 +3,12 @@ slug: ibm
 title: IBM
 subtitle: Bringing modern UX principles to legacy mainframe infrastructure.
 homeDescription: Bringing modern UX principles to legacy mainframe infrastructure.
-role: Design Intern
-type: Visual design, Design system, Enterprise design
 tile: teal
 canvas: 270, 0, 524, 344
 order: 1
 cover: /work-2/ibm.webp
 coverAlt: IBM IMS configuration interface on a desktop monitor
+category: Internship
 date: Summer 2026
 accent: #226AFE
 about:
