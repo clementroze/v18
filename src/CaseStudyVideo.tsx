@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./case-study-video.css";
+import { reducedMotion as reduced } from "./settings";
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
@@ -72,7 +73,6 @@ export default function CaseStudyVideo({ src, label, poster, width, height, hasA
     if (!video) return;
 
     // Keep hidden dialog clips and offscreen gallery pieces idle.
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     const sync = () => {
       if (!visible || reduced.matches) video.pause();

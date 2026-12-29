@@ -1,4 +1,5 @@
 import React from "react";
+import { reducedMotion } from "./settings";
 
 // Turn heading text into a URL-fragment id, e.g. "Loading states" →
 // "loading-states". Used so in-page `[label](#anchor)` links can target a
@@ -19,7 +20,7 @@ export function scrollToAnchor(id: string) {
   const pane = el.closest(".case-study");
   if (!pane) return;
   const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 110;
-  pane.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  pane.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? "instant" : "smooth" });
 }
 
 // Inline tokenizer for body text. Splits on three token kinds and leaves the

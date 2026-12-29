@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import CraftGallery from './CraftGallery';
 import CaseStudyVideo from './CaseStudyVideo';
 import ProjectArtwork from './ProjectArtwork';
@@ -7,6 +7,7 @@ import imageSizes from './content/image-sizes.json';
 import videoMetadata from './content/video-metadata.json';
 import StudyNavigator from './StudyNavigator';
 import { renderInlineLinks as inline, scrollToAnchor, slugify } from './studyInline';
+import { reducedMotion } from './settings';
 import './case-study.css';
 
 function Reveal({ children, delay = 0 }) {
@@ -87,7 +88,7 @@ function StudySection({ section }) {
   return rows;
 }
 
-function CloseButton({ onClose, label = 'Close case study', className = '' }) {
+function CloseButton({ onClose, label = 'Close case study', className = '', ...rest }) {
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || event.buttons) return;
     const button = event.currentTarget;
@@ -101,7 +102,7 @@ function CloseButton({ onClose, label = 'Close case study', className = '' }) {
     event.currentTarget.style.removeProperty('--close-y');
   }
 
-  return <button className={'craft-close ' + className} type="button" onClick={onClose} aria-label={label}
+  return <button className={'craft-close ' + className} type="button" onClick={onClose} aria-label={label} {...rest}
     onPointerMove={followPointer} onPointerLeave={reset} onPointerCancel={reset}>
     <span aria-hidden="true" />
   </button>;
@@ -116,6 +117,20 @@ export default function CaseStudy({ study, origin, tile, fromList, onClose, foot
   const heading = useRef(null);
   const dialog = useRef(null);
   const footerRef = useRef(null);
+  // The info button appears once the title and description have scrolled away. A gallery
+  // opened on a picture part-way down starts scrolled, so there it shows straight away.
+  const [pastIntro, setPastIntro] = useState(false);
+  useEffect(() => {
+    const pane = reader.current;
+    const update = () => setPastIntro(pane.scrollTop > 120);
+    update();
+    pane.addEventListener('scroll', update, { passive: true });
+    return () => pane.removeEventListener('scroll', update);
+  }, [reader]);
+  function toInfo() {
+    reader.current.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    heading.current.focus({ preventScroll: true });
+  }
   useEffect(() => {
     const el = footerRef.current;
     const observer = new IntersectionObserver(([entry]) => {
@@ -138,6 +153,13 @@ export default function CaseStudy({ study, origin, tile, fromList, onClose, foot
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [onClose]);
+  // Every way out (X, backdrop, Esc, in-page link) plays the exit animation first.
+  function closeDialog() {
+    const el = dialog.current;
+    if (!el?.open || 'closing' in el.dataset) return;
+    el.dataset.closing = '';
+    Promise.allSettled(el.getAnimations().map(animation => animation.finished)).then(() => el.close());
+  }
   function follow(event) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
@@ -172,16 +194,22 @@ export default function CaseStudy({ study, origin, tile, fromList, onClose, foot
         selected={galleryOnly ? tile?.item : null} />}
     </div>
     {sections.length > 0 && <StudyNavigator reader={reader} contents={contents} />}
+    <CloseButton className="study-info" onClose={toInfo} label={'Back to the top: about ' + meta.title} title="About this project"
+      data-shown={pastIntro ? '' : undefined} inert={!pastIntro} />
     <CloseButton onClose={onClose} />
     {study.whyNoAI.length > 0 && <dialog ref={dialog} className="study-dialog" aria-labelledby="why-title"
-      onClose={() => dialog.current?.querySelectorAll('video').forEach(video => video.pause())}
+      onClose={() => {
+        delete dialog.current?.dataset.closing;
+        dialog.current?.querySelectorAll('video').forEach(video => video.pause());
+      }}
+      onCancel={event => { event.preventDefault(); closeDialog(); }}
       onClick={event => {
-        if (event.target.closest('a[href^="#"]')) { dialog.current.close(); return; }
+        if (event.target.closest('a[href^="#"]')) { closeDialog(); return; }
         const bounds = dialog.current.getBoundingClientRect();
-        if (event.target === dialog.current && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.current.close();
+        if (event.target === dialog.current && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) closeDialog();
       }}>
       <header><h2 id="why-title">Why couldn’t AI do this?</h2>
-        <CloseButton className="study-dialog__close" onClose={() => dialog.current.close()} label="Close explanation" /></header>
+        <CloseButton className="study-dialog__close" onClose={closeDialog} label="Close explanation" /></header>
       {study.whyNoAI.map((block, i) => <Block key={i} block={block} />)}
     </dialog>}
     <div className="study-footer" ref={footerRef}>{footer}</div>

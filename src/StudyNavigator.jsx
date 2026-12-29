@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { reducedMotion, tick as sound } from './settings';
 
 // v17's pill rail, with the desktop and mobile scrubbers sharing one scroll owner.
 export default function StudyNavigator({ reader, contents }) {
@@ -13,6 +14,14 @@ export default function StudyNavigator({ reader, contents }) {
   const animation = useRef(0);
   const positions = useRef([]);
   const prefix = mobile ? 'projects-nav-m' : 'projects-nav';
+  const sounded = useRef(0);
+
+  // Scrubbing the rail ticks once per section passed, the same tick as dragging a pill switch.
+  // Reading down the page moves the rail too, and that stays silent.
+  useEffect(() => {
+    if (drag.current && moved.current && active !== sounded.current) sound('pass');
+    sounded.current = active;
+  }, [active]);
 
   useEffect(() => {
     const media = matchMedia('(max-width: 768px)');
@@ -73,7 +82,7 @@ export default function StudyNavigator({ reader, contents }) {
     const start = pane.scrollTop;
     const end = Math.min(positions.current[index], pane.scrollHeight - pane.clientHeight);
     cancelAnimationFrame(animation.current);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pane.scrollTop = end; return; }
+    if (reducedMotion.matches) { pane.scrollTop = end; return; }
     const delta = end - start;
     const duration = Math.min(1400, Math.max(520, 420 + Math.sqrt(Math.abs(delta)) * 22));
     const begin = performance.now();
@@ -134,7 +143,11 @@ export default function StudyNavigator({ reader, contents }) {
       {contents.map(({ id, title }, i) => <button key={id} type="button" className={prefix + '__dot-wrap'}
         aria-label={title} aria-current={active === i ? 'step' : undefined}
         style={{ animationDelay: (phase === 'exiting' ? (contents.length - 1 - i) * 35 : i * 50) + 'ms' }}
-        onMouseEnter={() => setHover(i)} onClick={event => { if (!event.detail || !moved.current) jump(i); }}>
+        onMouseEnter={() => setHover(i)} onClick={event => {
+          if (event.detail && moved.current) return;
+          if (active !== i) sound();
+          jump(i);
+        }}>
         {!mobile && <span className="projects-nav__label">{title}</span>}
         <span data-pill="" className={prefix + '__pill' + (hover === i ? ' ' + prefix + '__pill--hover' : '')} />
       </button>)}

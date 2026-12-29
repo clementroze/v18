@@ -1,3 +1,16 @@
+/**
+ * @license
+ * MyFonts Webfont Build ID 3867246, 2020-12-16T11:57:38-0500
+ *
+ * The fonts listed in this notice are subject to the End User License
+ * Agreement(s) entered into by the website owner. All other parties are
+ * explicitly restricted from using the Licensed Webfonts(s).
+ *
+ * Webfont: Neue Helvetica Pro 55 Roman by Linotype
+ * Webfont: Neue Helvetica Pro 65 Medium by Linotype
+ *
+ * © 2026 MyFonts Inc.
+ */
 @font-face {
   font-family: Neue Helvetica;
   src: url('/fonts/NeueHelveticaPro55Roman/font.woff2') format('woff2');
@@ -12,13 +25,91 @@
 }
 :root {
   font: 400 16px/1.2 'Neue Helvetica', Helvetica, sans-serif;
-  color: white;
-  background: #101010;
+  color: var(--ink);
+  /* The page itself flips at once in both directions; everything on it fades across. */
+  background: var(--page);
+  color-scheme: dark;
+  --page: #101010;
+  /* Theme tokens. Dark is the default; the light set below swaps them all at once. */
+  --bg: #101010;
+  --ink: #fff;
+  --ink-soft: #f5f5f5;
+  --ink-hover: #e4e4e4;
   --muted: #828282;
+  --soft: #adadad;
+  --line: #292929;
+  --line-strong: #4a4a4a;
+  --surface: #191919;
+  --surface-2: #292929;
+  --surface-3: #383838;
+  --tile: #202020;
+  --control: #252525ec;
+  --control-hover: #393939;
+  --control-active: #202020;
+  --select: #353535;
+  --scrim: #000a;
+  --shadow: #00000040;
+  --code: #262626;
+  --code-ink: #e6e6e6;
+  --icon-on-bg: invert(1);
+  --icon-on-ink: none;
   --pad: 32px;
   --space: clamp(12px, 4dvh, 64px);
   --focus-rise: clamp(5px, .35em, 12px);
   --focus-ease: cubic-bezier(.32,.12,.28,1);
+}
+/* Light theme (Bone): a warm paper and a near-black pen, with every token mixed from the two. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #eceae3;
+  --pen: #1f1f24;
+  --page: var(--paper);
+  --bg: var(--paper);
+  --ink: var(--pen);
+  --ink-soft: color-mix(in srgb, var(--pen) 96%, var(--paper));
+  --ink-hover: color-mix(in srgb, var(--pen) 85%, var(--paper));
+  --muted: color-mix(in srgb, var(--pen) 66%, var(--paper));
+  --soft: color-mix(in srgb, var(--pen) 78%, var(--paper));
+  --line: color-mix(in srgb, var(--pen) 10%, var(--paper));
+  --line-strong: color-mix(in srgb, var(--pen) 26%, var(--paper));
+  --surface: color-mix(in srgb, #fff 45%, var(--paper));
+  --surface-2: color-mix(in srgb, var(--pen) 6%, var(--paper));
+  --surface-3: color-mix(in srgb, var(--pen) 12%, var(--paper));
+  --tile: color-mix(in srgb, var(--pen) 7%, var(--paper));
+  --control: color-mix(in srgb, color-mix(in srgb, var(--pen) 7%, var(--paper)) 92%, transparent);
+  --control-hover: color-mix(in srgb, var(--pen) 12%, var(--paper));
+  --control-active: color-mix(in srgb, var(--pen) 17%, var(--paper));
+  --select: color-mix(in srgb, var(--pen) 14%, var(--paper));
+  --scrim: color-mix(in srgb, var(--pen) 40%, transparent);
+  --shadow: color-mix(in srgb, var(--pen) 12%, transparent);
+  --code: color-mix(in srgb, var(--pen) 5%, var(--paper));
+  --code-ink: color-mix(in srgb, var(--pen) 92%, var(--paper));
+  --icon-on-bg: none;
+  --icon-on-ink: invert(1);
+}
+/* Registering the tokens as colours lets the whole page cross-fade between themes. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #101010; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --ink-soft { syntax: '<color>'; inherits: true; initial-value: #f5f5f5; }
+@property --ink-hover { syntax: '<color>'; inherits: true; initial-value: #e4e4e4; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #828282; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #adadad; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #292929; }
+@property --line-strong { syntax: '<color>'; inherits: true; initial-value: #4a4a4a; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #191919; }
+@property --surface-2 { syntax: '<color>'; inherits: true; initial-value: #292929; }
+@property --surface-3 { syntax: '<color>'; inherits: true; initial-value: #383838; }
+@property --tile { syntax: '<color>'; inherits: true; initial-value: #202020; }
+@property --control { syntax: '<color>'; inherits: true; initial-value: #252525ec; }
+@property --control-hover { syntax: '<color>'; inherits: true; initial-value: #393939; }
+@property --control-active { syntax: '<color>'; inherits: true; initial-value: #202020; }
+@property --select { syntax: '<color>'; inherits: true; initial-value: #353535; }
+@property --scrim { syntax: '<color>'; inherits: true; initial-value: #000a; }
+@property --shadow { syntax: '<color>'; inherits: true; initial-value: #00000040; }
+@property --code { syntax: '<color>'; inherits: true; initial-value: #262626; }
+@property --code-ink { syntax: '<color>'; inherits: true; initial-value: #e6e6e6; }
+@media (prefers-reduced-motion: no-preference) {
+  :root { transition: --bg 520ms cubic-bezier(.4,0,.2,1), --ink 520ms cubic-bezier(.4,0,.2,1), --ink-soft 520ms cubic-bezier(.4,0,.2,1), --ink-hover 520ms cubic-bezier(.4,0,.2,1), --muted 520ms cubic-bezier(.4,0,.2,1), --soft 520ms cubic-bezier(.4,0,.2,1), --line 520ms cubic-bezier(.4,0,.2,1), --line-strong 520ms cubic-bezier(.4,0,.2,1), --surface 520ms cubic-bezier(.4,0,.2,1), --surface-2 520ms cubic-bezier(.4,0,.2,1), --surface-3 520ms cubic-bezier(.4,0,.2,1), --tile 520ms cubic-bezier(.4,0,.2,1), --control 520ms cubic-bezier(.4,0,.2,1), --control-hover 520ms cubic-bezier(.4,0,.2,1), --control-active 520ms cubic-bezier(.4,0,.2,1), --select 520ms cubic-bezier(.4,0,.2,1), --scrim 520ms cubic-bezier(.4,0,.2,1), --shadow 520ms cubic-bezier(.4,0,.2,1), --code 520ms cubic-bezier(.4,0,.2,1), --code-ink 520ms cubic-bezier(.4,0,.2,1); }
 }
 html, body, .gallery { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, .gallery::-webkit-scrollbar { display: none; }
@@ -33,32 +124,39 @@ header nav { display: flex; justify-content: center; gap: 32px; }
 a, button { color: var(--muted); }
 a { text-decoration: none; transition: color 160ms ease-out, text-decoration-color 160ms ease-out; }
 @media (prefers-reduced-motion: no-preference) {
-  :is(header nav a, .about aside nav button):active { transform: scale(.96); transition-duration: 70ms; }
+  header nav a:active { transform: scale(.96); transition-duration: 70ms; }
   header nav a, .about aside nav button { transition: color 160ms ease-out, transform 140ms ease-out; }
 }
-a:hover, button:hover, [aria-current], [aria-pressed="true"] { color: white; }
-:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+a:hover, button:hover, [aria-current], [aria-pressed="true"] { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .intro { text-align: center; font-size: clamp(22px, 3.3vw, 38px); letter-spacing: -.03em; line-height: 1.16; }
 h1, h2 { font: inherit; }
 .intro-line { display: block; }
 .qualities { display: block; margin-top: clamp(6px, 1.6dvh, 16px); }
 .qualities > span { white-space: nowrap; }
-.intro img {
+.intro .intro-icon {
+  /* Drawn as a mask so the icon takes the headline's own colour in either theme. */
+  display: inline-block;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
   width: .9em;
   height: .9em;
   vertical-align: calc((1cap - .9em) / 2);
   position: relative;
   left: .065em;
   top: .018em;
-  filter: brightness(0) invert(1);
 }
 button { font: inherit; letter-spacing: inherit; cursor: pointer; background: transparent; border: 0; padding: 0; text-transform: capitalize; }
 .gallery { list-style: none; padding: 0; gap: var(--pad); }
-footer { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid #292929; padding: 24px 0 32px; color: var(--muted); letter-spacing: -.03em; }
+footer { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding: 24px 0 32px; color: var(--muted); letter-spacing: -.03em; }
 footer nav, .footer-archive { display: flex; flex-direction: column; gap: 10px; }
-footer nav { align-items: start; }
-footer nav span { color: white; }
-.footer-archive { width: min(182px, 58%); justify-content: space-between; }
+footer nav { align-items: start; flex: none; }
+footer nav span { color: var(--ink); }
+.footer-archive { min-width: 0; justify-content: space-between; }
+/* The cards span the copyright and preferences button beneath them. */
+.footer-archive > .version-stack { width: 100%; }
+/* Copyright on the left, theme switch to its right. */
+.footer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 680px) {
   :root { --pad: 20px; --space: clamp(8px, 2dvh, 24px); }
@@ -85,38 +183,68 @@ footer nav span { color: white; }
   justify-self: center;
   margin-bottom: clamp(24px, 7vh, 100px);
 }
-.page:has(.about, .work-two:not([inert]), .case-study) > header::before {
-  content: '';
+/* Progressive blur: stacked layers, each a little stronger and each starting
+   higher up, so the blur ramps from nothing at the bottom edge to full at the
+   top with no visible cut-off. Opacity goes on the layers, never the wrapper,
+   or the wrapper becomes the backdrop and there is nothing left to blur. */
+.nav-blur { display: none; }
+.page:has(.about, .work-two:not([inert]), .case-study) > header > .nav-blur {
+  display: block;
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: calc(-1 * var(--nav-top)) auto -48px 50%;
+  inset: calc(-1 * var(--nav-top)) auto -64px 50%;
   width: 100vw;
   translate: -50% 0;
-  background: rgb(16 16 16 / 38%);
-  backdrop-filter: blur(16px);
-  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
 }
-.page:has(.work-two:not([inert])) > header::before { opacity: var(--work-nav-shade, 0); }
+.nav-blur > i {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  -webkit-mask-image: linear-gradient(to top, transparent var(--from), #000 calc(var(--from) + 30%));
+  mask-image: linear-gradient(to top, transparent var(--from), #000 calc(var(--from) + 30%));
+}
+.nav-blur > i:nth-child(1) { --blur: 1px; --from: 0%; }
+.nav-blur > i:nth-child(2) { --blur: 2px; --from: 10%; }
+.nav-blur > i:nth-child(3) { --blur: 3px; --from: 20%; }
+.nav-blur > i:nth-child(4) { --blur: 5px; --from: 30%; }
+.nav-blur > i:nth-child(5) { --blur: 8px; --from: 40%; }
+.nav-blur > i:nth-child(6) { --blur: 12px; --from: 50%; }
+.nav-blur > i:nth-child(7) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 38%, transparent) 35%, color-mix(in srgb, var(--bg) 20%, transparent) 62%, color-mix(in srgb, var(--bg) 6%, transparent) 85%, color-mix(in srgb, var(--bg) 0%, transparent));
+}
+.page:has(.work-two:not([inert])) > header > .nav-blur > i { opacity: var(--work-nav-shade, 0); }
 @supports (animation-timeline: scroll()) {
-  .page:has(.about) > header::before {
+  .page:has(.about) > header > .nav-blur > i {
     animation: navbar-fade linear both;
     animation-timeline: scroll(root block);
     animation-range: 0px 64px;
   }
   .page:has(.case-study) { timeline-scope: --case-scroll; }
   .case-study { scroll-timeline: --case-scroll block; }
-  .page:has(.case-study) > header::before {
+  .page:has(.case-study) > header > .nav-blur > i {
     animation: navbar-fade linear both;
     animation-timeline: --case-scroll;
     animation-range: 0px 64px;
   }
   @keyframes navbar-fade { from { opacity: 0; } to { opacity: 1; } }
 }
-.page:has(.about) .reader section { scroll-margin-top: calc(var(--nav-top) + 54px); }
+/* Sections land a fifth of the way down the screen rather than tight under the nav. */
+.page:has(.about) { --section-land: clamp(96px, 20svh, 220px); }
+.page:has(.about) .reader section { scroll-margin-top: var(--section-land); }
+/* Contact fills the rest of the screen below its landing spot, so jumping to it always
+   stops short of the page bottom and the section switch stays up. */
+.about #contact { min-height: calc(100svh - var(--section-land) - 48px); }
+.about #contact .contact-links { margin-bottom: 0; }
 .about aside { pointer-events: none; position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; z-index: 3; width: max-content; max-width: calc(100vw - 24px); }
 .about .reader { grid-column: 2; }
-.page:has(.about) > footer { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+/* The section switch leaves before the page bottom, so the footer no longer has to clear it. */
+.page:has(.about) > footer { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 
 header nav { width: fit-content; margin-inline: auto; }
 .contact-links { display: flex; flex-direction: column; align-items: start; gap: 16px; }
@@ -125,7 +253,7 @@ header nav { width: fit-content; margin-inline: auto; }
   html:has(.about) { scroll-behavior: smooth; }
 }
 .reader section { scroll-margin-top: var(--pad); }
-.reader section + section { margin-top: clamp(64px, 16vh, 256px); }
+.reader section + section { margin-top: clamp(128px, 32vh, 512px); }
 .reader h2 { font-size: clamp(26px, 2.5vw, 40px); }
 #bio p { font-size: clamp(20px, 2vw, 32px); }
 .reader h2, #bio p { line-height: 1.3; letter-spacing: -.03em; }
@@ -138,26 +266,48 @@ header nav { width: fit-content; margin-inline: auto; }
 .case-study .study-content { margin-bottom: clamp(240px, 45svh, 720px); }
 .reader dt { font-size: 24px; }
 .reader dd { margin: 4px 0 32px; color: var(--muted); }
-.reader details { padding: 16px 0; border-bottom: 1px solid #292929; }
+/* Linked entry titles keep the title colour; an up-right arrow appears beside them on hover. */
+.entry-link { color: inherit; }
+.entry-link svg {
+  display: inline-block; width: .62em; height: .62em; margin-left: .3em; vertical-align: .08em;
+  fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; translate: -4px 4px;
+}
+.entry-link:is(:hover, :focus-visible) svg { opacity: 1; translate: 0 0; }
+/* No hover on touch: show the arrow quietly so the link is still discoverable. */
+@media (hover: none) {
+  .entry-link svg { opacity: .45; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-link svg { transition: opacity 160ms ease-out, translate 260ms cubic-bezier(.2, .8, .25, 1); }
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.reader details { position: relative; padding: 16px 0; }
+/* The divider is its own layer so it can enter with the same focus-in as the label above it. */
+.reader details::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 1px;
+  background: var(--line); pointer-events: none;
+}
+/* Dividers sit between rows only: nothing closes off the last one. */
+.reader details:last-of-type::after { content: none; }
 .reader summary { position: relative; cursor: pointer; list-style: none; padding-right: 1.5em; }
 .reader summary::-webkit-details-marker { display: none; }
 .reader summary::before, .reader summary::after {
   content: ''; position: absolute; right: .08em; top: 50%;
-  width: .55em; height: 1.5px; background: currentColor; translate: 0 -50%;
+  width: .55em; height: 1.5px; background: var(--muted); translate: 0 -50%;
+}
+.reader summary:focus-visible::before, .reader summary:focus-visible::after { background: var(--ink); }
+@media (hover: hover) {
+  .reader summary:hover::before, .reader summary:hover::after { background: var(--ink); }
 }
 .reader summary::after { transform: rotate(90deg); }
-.reader details[open] > summary::after { transform: rotate(0deg); opacity: 0; filter: blur(1.5px); }
+/* Plus turns into minus: both bars rotate and land on top of each other, so nothing has to fade out. */
+.reader details[open]:not([data-closing]) > summary::before,
+.reader details[open]:not([data-closing]) > summary::after { transform: rotate(180deg); }
 .beyond-copy { min-height: 0; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .reader summary::after {
-    transition: transform 220ms ease-out, opacity 180ms ease-out, filter 200ms ease-out;
-  }
-  .reader details::details-content {
-    display: grid; grid-template-rows: 0fr; opacity: 0;
-    transition: grid-template-rows 220ms cubic-bezier(.22,.8,.24,1), opacity 140ms ease-out,
-      content-visibility 220ms allow-discrete;
-  }
-  .reader details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+  .reader summary::before, .reader summary::after { transition: transform 520ms cubic-bezier(.3,0,.15,1), background-color 160ms ease-out; }
 }
 .reader details :is(p, ul) { margin-top: 12px; color: var(--muted); }
 .reader details p { white-space: pre-line; line-height: 1.5; }
@@ -165,7 +315,7 @@ header nav { width: fit-content; margin-inline: auto; }
 .reader details li + li { margin-top: 8px; }
 /* Word spans are inline-block while revealing, so they carry their own underline. */
 .beyond-copy a, .beyond-copy a > span {
-  text-decoration: underline; text-decoration-color: #4a4a4a; text-underline-offset: .2em;
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .2em;
 }
 .beyond-copy a:hover, .beyond-copy a:hover > span { text-decoration-color: currentColor; }
 .beyond-copy a > span { transition: inherit; }
@@ -179,7 +329,7 @@ header nav { width: fit-content; margin-inline: auto; }
   initial-value: 1;
 }
 .page > :is(main, footer) { opacity: var(--content-opacity, 1); }
-::selection { color: #fff; background-color: #353535; }
+::selection { color: var(--ink); background-color: var(--select); }
 .client-list {
   display: grid;
   gap: 8px;
@@ -225,19 +375,20 @@ header nav { width: fit-content; margin-inline: auto; }
   text-align: center;
   font-size: 14px;
   letter-spacing: -.02em;
-  color: #adadad;
+  color: var(--soft);
   pointer-events: none;
   opacity: 0;
+  transform-origin: top;
 }
+.canvas-greeting span { display: block; margin-bottom: 5px; }
 .canvas-greeting[data-shown] { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .canvas-greeting {
-    translate: 0 -6px;
-    filter: blur(4px);
-    transition: opacity 320ms ease, translate 420ms var(--focus-ease), filter 420ms var(--focus-ease);
-  }
-  .canvas-greeting[data-shown] { translate: 0 0; filter: none; }
+/* With motion, useMosaicPan draws the greeting from the pull itself. */
+@media (prefers-reduced-motion: reduce) {
+  .canvas-greeting { transition: opacity 320ms ease; }
 }
+/* Grid footer: pinned under the tiles by useMosaicPan, with room for the layout switch below it. */
+.canvas-footer { position: absolute; inset: 0 var(--pad) auto; cursor: auto; }
+.canvas-footer > footer { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .canvas-plane { margin-top: calc(var(--space) + clamp(40px, 4.375vw, 70px)); transform-origin: top left; }
 .work-two .intro {
   flex: none;
@@ -256,8 +407,8 @@ header nav { width: fit-content; margin-inline: auto; }
 .work-two .qualities > span { display: inline-flex; gap: 6px; align-items: center; }
 .work-two .intro-word { display: inline-block; }
 .work-two .qualities .intro-word { display: inline-flex; align-items: center; gap: 6px; }
-.work-two .intro img { position: static; width: 24px; height: 24px; }
-.work-two .qualities > span:first-child img { width: 26px; height: 26px; }
+.work-two .intro .intro-icon { position: static; width: 24px; height: 24px; }
+.work-two .qualities > span:first-child .intro-icon { width: 26px; height: 26px; }
 .work-two .work { display: block; }
 .mosaic {
   position: relative;
@@ -296,13 +447,13 @@ header nav { width: fit-content; margin-inline: auto; }
 .tile-slate { --shade: #0008; --angle: 110deg; --start: #596879; --end: #20273755; }
 .tile-lavender { --shade: #0008; --angle: 130deg; --start: #816295; --end: #301c3a55; }
 @media (prefers-reduced-motion: no-preference) {
-  .mosaic li .canvas-card { opacity: 0; background: #202020; }
+  .mosaic li .canvas-card { opacity: 0; background: var(--tile); }
   .mosaic li[data-visible] .canvas-card {
     animation: card-settle 510ms cubic-bezier(.2,.72,.25,1) var(--placeholder-delay, 0ms) both;
   }
   .mosaic li .canvas-card::before {
     content: ""; position: absolute; inset: 0;
-    background: var(--project-gradient) #101010; pointer-events: none;
+    background: var(--project-gradient) var(--bg); pointer-events: none;
   }
   .mosaic li:not([data-artwork-ready]) .canvas-card::before,
   .mosaic li:not([data-artwork-ready]) .project-artwork { opacity: 0; }
@@ -326,15 +477,12 @@ header nav { width: fit-content; margin-inline: auto; }
   .work-two .intro-word, [data-reveal="enter"] {
     animation: text-focus-in var(--reveal-duration, 740ms) var(--focus-ease) var(--reveal-delay) backwards;
   }
-  .reader details:has(> summary[data-reveal="waiting"]) { border-bottom-color: transparent; }
-  .reader details:has(> summary[data-reveal="enter"]) {
-    animation: about-divider-fade var(--reveal-duration, 740ms) cubic-bezier(.2,.72,.22,1) var(--reveal-delay) backwards;
+  .reader details:has(> summary[data-reveal="waiting"])::after { opacity: 0; }
+  .reader details:has(> summary[data-reveal="enter"])::after {
+    animation: text-focus-in var(--reveal-duration, 740ms) var(--focus-ease) var(--reveal-delay) backwards;
   }
   [data-reveal="waiting"] { opacity: 0; }
   [data-reveal]:focus-visible { animation: none; opacity: 1; }
-}
-@keyframes about-divider-fade {
-  from { border-bottom-color: transparent; }
 }
 @keyframes text-focus-in {
   from { opacity: 0; filter: blur(4px); translate: 0 var(--focus-rise); }
@@ -364,16 +512,16 @@ header nav { width: fit-content; margin-inline: auto; }
 .case-study {
   --study-focus-duration: 470ms;
   display: block; min-height: 0; overflow-y: auto; overflow-x: clip;
-  background: #101010; overscroll-behavior: none;
+  background: var(--bg); overscroll-behavior: none;
 }
 .mosaic li { background: none; border: 0; }
 .canvas-card, .case-cover {
   position: relative;
   overflow: hidden;
-  background-color: #101010;
+  background-color: var(--bg);
   --project-gradient: linear-gradient(var(--shade, transparent), var(--shade, transparent)), linear-gradient(var(--angle, 130deg), var(--start, #353535) .327%, var(--end, #151515) 100.7%);
   background-image: var(--project-gradient);
-  border: 1px solid rgb(255 255 255 / 6%); border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 24px;
 }
 .canvas-card { border: 0; display: block; width: 100%; height: 100%; border-radius: inherit; cursor: pointer; }
 .canvas-card::after, .canvas-title {
@@ -466,7 +614,7 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.page > header nav a, .study-intro h1, .study-date, .study-summary p, .study-actions > *, .study-footer[data-visible] a, .study-footer[data-visible] span) {
+  :is(.page > header nav a, .study-intro h1, .study-date, .study-summary p, .study-actions > *, .study-footer[data-visible] a, .study-footer[data-visible] span, .study-footer[data-visible] .prefs-toggle) {
     animation: text-focus-in var(--study-focus-duration, 860ms) var(--focus-ease) backwards;
   }
   :is(.study-date, .page > header nav a:nth-child(2)) { animation-delay: 75ms; }
@@ -520,11 +668,11 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
   position: fixed; z-index: 3; top: 20px; right: max(18px, 3vw);
   width: 44px; height: 44px; border-radius: 50%;
   display: grid; place-items: center; padding: 0;
-  color: white; background: transparent; cursor: pointer;
+  color: var(--ink); background: transparent; cursor: pointer;
 }
 .craft-close > span {
   display: grid; place-items: center; pointer-events: none;
-  width: 100%; height: 100%; border-radius: inherit; background: #252525ec;
+  width: 100%; height: 100%; border-radius: inherit; background: var(--control);
 }
 .craft-close > span::before, .craft-close > span::after {
   content: ''; grid-area: 1 / 1;
@@ -533,19 +681,34 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
 }
 .craft-close > span::after { rotate: -45deg; }
 @media (hover: hover) {
-  .craft-close:hover > span { background: #393939; }
+  .craft-close:hover > span { background: var(--control-hover); }
 }
-.craft-close:active > span { background: #202020; box-shadow: inset 0 2px 4px #0005; }
+/* Info: the close button's twin, one gap to its left. It takes you back up to the title and description. */
+.study-info { right: calc(max(18px, 3vw) + 52px); }
+/* The glyph is an "i" inside a ring, drawn as one mask so it takes the button's ink colour. */
+.study-info > span::before {
+  width: 22px; height: 22px; border-radius: 0; rotate: none;
+  -webkit-mask: var(--info-glyph) center / contain no-repeat; mask: var(--info-glyph) center / contain no-repeat;
+  --info-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='9'/%3E%3Cpath d='M11 10.4v4.6'/%3E%3Ccircle cx='11' cy='7.2' r='.95' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+}
+.study-info > span::after { content: none; }
+.study-info:not([data-shown]) { visibility: hidden; opacity: 0; scale: .8; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .study-info { transition: opacity 200ms ease-out, scale 320ms cubic-bezier(.2, .9, .25, 1.1), visibility 0s; }
+  .study-info:not([data-shown]) { transition: opacity 160ms ease-in, scale 200ms ease-in, visibility 0s 200ms; }
+}
+/* Pressing only shrinks the button a little: no inset shadow, no darker fill. */
+.craft-close:active > span { background: var(--control-hover); scale: .94; }
 @media (prefers-reduced-motion: no-preference) {
   .craft-close > span {
     translate: var(--close-x, 0px) var(--close-y, 0px);
     transition: translate 520ms cubic-bezier(.22,1,.36,1), scale 220ms ease-out,
-      background-color 220ms ease-out, box-shadow 220ms ease-out;
+      background-color 220ms ease-out;
   }
   @media (hover: hover) {
-    .craft-close:hover > span { scale: 1.02; transition-duration: 280ms, 220ms, 220ms, 220ms; }
+    .craft-close:hover > span { scale: 1.02; transition-duration: 280ms, 220ms, 220ms; }
   }
-  .craft-close:active > span { scale: .95; transition-duration: 280ms, 90ms, 90ms, 90ms; }
+  .craft-close:active > span { scale: .94; transition-duration: 280ms, 90ms, 90ms; }
 }
 
 /* The switch stays anchored to the viewport while either layout moves. */
@@ -560,27 +723,35 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
 }
 .pill-switch[data-dragging] { scroll-behavior: auto; }
 .pill-switch[data-dragging]::before {
-  translate: var(--drag-left) 0;
-  width: var(--drag-width);
-  transition: none;
+  --pill-start: var(--drag-left);
+  --pill-end: calc(var(--drag-left) + var(--drag-width));
+  transition: scale 140ms ease-out;
 }
+@property --pill-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --pill-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* Pressing shrinks the whole selector, label included. */
+.pill-switch[data-pressed]::before { scale: .93; }
+.pill-switch > [data-held] { transform: scale(.93); }
 .pill-switch {
-  touch-action: pan-y;
+  /* The switch owns every touch that starts on it, so a drag is never handed to page scroll. */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
   padding: 2px;
-  background: #101010;
-  border: 1px solid #ffffff1a;
+  /* The track sits one step above the page: lighter in dark, white in light. */
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: 123px;
-  box-shadow: 0 8px 16px #00000040;
+  box-shadow: 0 8px 16px var(--shadow);
   backdrop-filter: blur(2px);
   font: 400 14px/16px Helvetica, sans-serif;
   letter-spacing: -.03em;
 }
-:is(.work-two[data-scrolled]:not([inert], [data-at-footer]) ~ .work-switch, .about[data-scrolled] .section-switch) {
+:is(.work-two[data-switch]:not([inert], [data-at-footer]) ~ .work-switch, .about[data-scrolled] .section-switch) {
   visibility: visible;
   opacity: var(--content-opacity, 1);
   pointer-events: auto;
@@ -590,17 +761,23 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
   flex: 1;
   min-width: 0;
   padding-block: 10px;
-  color: #ffffff80;
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
   border-radius: inherit;
 }
-.pill-switch > :is(:hover, :focus-visible, [aria-current], [aria-pressed="true"]) { color: white; }
+.pill-switch > :is(:hover, :focus-visible, [aria-current], [aria-pressed="true"]) { color: var(--ink); }
+/* The focus ring sits inside the switch's own padding instead of spilling past its edge. */
+/* Focus always sits on the chosen option, so the selector is the focus mark. */
+.pill-switch > :focus-visible { outline: none; }
 .pill-switch::before {
   content: '';
   position: absolute;
   top: 2px; left: 2px;
-  height: 36px; width: calc(50% - 2px);
-  translate: calc(var(--selected) * 100%) 0;
-  background: #ffffff1a;
+  /* The selector is two edges, so one can lead and the other catch up. */
+  --pill-start: var(--left, 0px);
+  --pill-end: calc(var(--left, 0px) + var(--width, 0px));
+  height: 36px; width: max(0px, var(--pill-end) - var(--pill-start));
+  translate: var(--pill-start) 0;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: inherit;
 }
 .section-switch {
@@ -611,7 +788,6 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
   overscroll-behavior-x: contain;
 }
 .section-switch::-webkit-scrollbar { display: none; }
-.section-switch::before { width: var(--width); translate: var(--left) 0; }
 .section-switch button { text-transform: none; flex: none; padding-inline: 13px; white-space: nowrap; }
 
 .work-rows {
@@ -627,57 +803,75 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
 }
 .work-rows > footer { margin-inline: var(--pad); padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .work-rows::-webkit-scrollbar { display: none; }
-.page:has(.work-rows:not([inert])) > header::before { opacity: 0; }
-.page:has(.work-rows[data-scrolled]:not([inert])) > header::before { opacity: 1; }
+.page:has(.work-rows:not([inert])) > header > .nav-blur > i { opacity: 0; }
+.page:has(.work-rows[data-scrolled]:not([inert])) > header > .nav-blur > i { opacity: 1; }
 .project-index {
-  margin: clamp(72px, 8.3vw, 142px) 4vw 0;
-  font: 400 clamp(22px, 2vw, 32px)/1.16 Helvetica, sans-serif;
-  letter-spacing: -.03em;
+  width: min(92vw, 1160px);
+  margin: clamp(72px, 8.3vw, 142px) auto 0;
+  letter-spacing: -.02em;
+  line-height: 1.1;
 }
+.project-index-label { margin-bottom: 32px; font-size: 16px; color: var(--ink); }
 .project-index ul { list-style: none; padding: 0; }
-.project-index li {
-  display: grid;
-  grid-template-columns: 15.85% minmax(0, 1fr);
-  align-items: baseline;
-}
-.project-index li:first-child, .project-index li + li a { border-top: 1px solid #ffffff1a; }
-.project-index li:first-child:has(> a:is(:hover, :focus-visible)),
-.project-index li + li a:is(:hover, :focus-visible) { border-top-color: #ffffff38; }
 .project-index a {
-  grid-column: 2;
-  display: grid;
-  grid-template-columns: max(17.6%, 14.5em) 1fr 28px;
+  --row-accent: color-mix(in srgb, var(--accent) 68%, var(--ink));
+  position: relative;
+  display: flex;
   align-items: center;
-  padding-block: clamp(24px, 2vw, 32px);
-  color: white;
+  gap: 10px;
+  padding: 32px 0;
+  color: var(--ink);
 }
-.project-index a > span:first-child { padding-right: 1em; text-wrap: balance; }
-/* Size the title column once from the longest name across all years. */
-@media (width > 760px) {
-  @supports (grid-template-columns: subgrid) {
-    .project-index {
-      display: grid;
-      grid-template-columns: 15.85% minmax(14.8%, max-content) 1fr 28px;
-    }
-    .project-index :is(ul, li, a) {
-      display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-    }
-    .project-index li > a { grid-column: 2 / -1; }
-  }
+.project-index a::before, .project-index a::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
 }
-.project-category { color: var(--muted); font-size: .75em; letter-spacing: -.03em; }
-.project-index img { filter: invert(1); opacity: .5; }
-.project-index a:is(:hover, :focus-visible) .project-category { color: white; }
-.project-index a:is(:hover, :focus-visible) img { opacity: 1; }
+.project-index a::before { right: 0; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.project-index a::after { width: 0; background: var(--row-accent); }
+.project-index a:is(:hover, :focus-visible)::after { width: 100%; }
+.project-name, .project-category, .project-arrow { flex: 1 0 0; min-width: 0; }
+/* The name column fits the longest title on one line. */
+.project-name { flex-grow: 1.25; font-size: clamp(28px, 3.6vw, 48px); }
+.project-index a:is(:hover, :focus-visible) .project-name { color: var(--row-accent); }
+.project-category { font-size: 24px; opacity: .5; }
+.project-arrow { display: flex; justify-content: flex-end; }
+.project-arrow img { filter: var(--icon-on-bg); opacity: .4; }
+.project-index a:is(:hover, :focus-visible) .project-arrow img { opacity: 1; transform: translateX(4px); }
+/* Sits right of the row's description and follows the pointer vertically; WorkRows sets its transform every frame. */
+.project-preview {
+  position: fixed;
+  top: -216px;
+  left: -166px;
+  z-index: 50;
+  width: 332px;
+  height: 432px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 4px;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  opacity: 0;
+  scale: .88;
+  transition: opacity 200ms ease, scale 200ms ease;
+  will-change: transform;
+}
+.project-preview[data-open] { opacity: 1; scale: 1; }
+@media (max-width: 760px), (hover: none) {
+  .project-preview { display: none; }
+}
 @media (max-width: 760px) {
-  .project-index { margin-inline: 5vw; }
-  .project-index li { grid-template-columns: 21% minmax(0, 1fr); }
-  .project-year { font-size: .86em; }
-  .project-index a { grid-template-columns: 1fr auto; row-gap: 4px; padding-block: 22px; }
-  .project-category { grid-row: 2; font-size: 15px; }
-  .project-index img { grid-area: 1 / 2 / 3; width: 23px; height: 23px; }
+  .project-index { width: 90vw; }
+  .project-index a { padding: 24px 0; }
+  .project-name { font-size: clamp(28px, 7vw, 42px); }
+  .project-category { display: none; }
+  .project-arrow { flex: none; }
+}
+@media (max-width: 480px) {
+  .project-index a { padding: 20px 0; }
+  .project-name { font-size: clamp(24px, 7vw, 32px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pill-switch {
@@ -689,7 +883,7 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
       transform 310ms cubic-bezier(.48,0,.65,1),
       filter 200ms ease-in, opacity 180ms ease-in 90ms, visibility 0s 310ms;
   }
-  :is(.work-two[data-scrolled]:not([inert], [data-at-footer]) ~ .work-switch, .about[data-scrolled] .section-switch) {
+  :is(.work-two[data-switch]:not([inert], [data-at-footer]) ~ .work-switch, .about[data-scrolled] .section-switch) {
     transform: translateY(0) scale(1);
     clip-path: inset(-24px -32px -32px round 21px);
     filter: blur(0);
@@ -698,11 +892,22 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
       filter 320ms ease-out, opacity 180ms ease-out, visibility 0s;
   }
   .section-switch { scroll-behavior: smooth; }
-  .section-switch::before { transition: translate 340ms cubic-bezier(.22,.8,.26,1.12), width 300ms ease; }
-  .work-switch::before { transition: translate 340ms cubic-bezier(.22, .8, .26, 1.12); }
-  .project-index li:first-child, .project-index li + li a { transition: border-top-color 180ms ease-out; }
-  .project-category { transition: color 200ms ease; }
-  .project-index img { transition: opacity 200ms ease; }
+  /* The edge facing the destination darts ahead; the other stretches behind, then
+     snaps in a touch past its mark and settles. Only the trailing edge overshoots,
+     so the selector never leaves the switch. */
+  .pill-switch {
+    --lead: 320ms cubic-bezier(.2, .85, .25, 1);
+    --trail: 400ms cubic-bezier(.3, .35, .2, 1.15);
+    --press: 260ms cubic-bezier(.3, 1.8, .5, 1);
+  }
+  .pill-switch::before { transition: --pill-end var(--lead), --pill-start var(--trail), scale var(--press); }
+  .pill-switch[data-dir="back"]:not([data-dragging])::before {
+    transition: --pill-start var(--lead), --pill-end var(--trail), scale var(--press);
+  }
+  .pill-switch > * { transition: color 200ms ease-out, transform var(--press); }
+  .project-index a::after { transition: width 320ms cubic-bezier(.22, 1, .36, 1); }
+  .project-name { transition: color 200ms ease; }
+  .project-arrow img { transition: opacity 200ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1); }
   .project-index li:not([data-visible]) { opacity: 0; }
   .project-index li[data-visible] {
     animation: text-focus-in 640ms var(--focus-ease) var(--row-delay) backwards;
@@ -711,3 +916,98 @@ html[data-study-motion]::view-transition-new(portfolio-nav) { animation: none; m
     animation: text-focus-in 640ms var(--focus-ease) backwards;
   }
 }
+
+/* Animations turned off in preferences: everything lands at once, the same as a device set to reduce motion. */
+:root[data-motion="off"], :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after {
+  animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  /* Zero, not "nearly zero": any duration at all makes script-set positions (the canvas pan)
+     arrive a step late, and the canvas then measures itself at the wrong zoom. */
+  transition-duration: 0s !important; transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion="off"]::view-transition-group(*),
+:root[data-motion="off"]::view-transition-old(*),
+:root[data-motion="off"]::view-transition-new(*) { animation: none !important; }
+
+/* Preferences: a round button beside the copyright that opens its switches above it. */
+.prefs { position: relative; flex: none; display: flex; margin-block: -9px; }
+.prefs-toggle {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 50%;
+}
+.prefs-toggle:is(:hover, :focus-visible), .prefs[data-open] .prefs-toggle { color: var(--ink); }
+.prefs[data-open] .prefs-toggle { background: color-mix(in srgb, var(--ink) 10%, var(--bg)); }
+.prefs-toggle:active { scale: .93; }
+.prefs svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* The two knobs trade sides when the panel is open. */
+.prefs-toggle circle { fill: var(--bg); }
+.prefs[data-open] .prefs-toggle circle { fill: color-mix(in srgb, var(--ink) 10%, var(--bg)); }
+.prefs[data-open] .prefs-toggle circle:first-of-type { translate: 5px 0; }
+.prefs[data-open] .prefs-toggle circle:last-of-type { translate: -5px 0; }
+.prefs-panel {
+  position: absolute; z-index: 4; right: 0; bottom: calc(100% + 8px);
+  display: flex; flex-direction: column-reverse; align-items: end; gap: 8px;
+}
+/* Closed: every row and every option inside it is tucked down toward the button. */
+.prefs:not([data-open]) .prefs-panel { visibility: hidden; pointer-events: none; }
+.prefs:not([data-open]) .prefs-row { opacity: 0; translate: 0 10px; scale: .92; }
+.prefs:not([data-open]) .prefs-row .pill-switch > * { opacity: 0; translate: 0 6px; }
+.prefs-row { transform-origin: right bottom; }
+/* The version cards step back while the panel sits over them. */
+.footer-archive:has(.prefs[data-open]) .version-stack { opacity: .18; }
+/* Theme switch: the same pill as the section carousel, always visible, sized for the footer. */
+.theme-switch {
+  position: relative; display: flex; flex: none;
+  visibility: inherit; opacity: 1; pointer-events: inherit;
+  transform: none; clip-path: none; filter: none;
+  backdrop-filter: none;
+}
+/* Every row is the same width; its options share that width evenly, two or three across. */
+.theme-switch { width: 162px; }
+.theme-switch > button { flex: 1 1 0; display: grid; place-items: center; min-width: 0; height: 40px; padding: 0; }
+.theme-switch::before { height: 40px; }
+/* A little larger than the footer text around it, with the line kept at the same visual weight. */
+.theme-switch svg { width: 22px; height: 22px; stroke-width: 1.3; }
+.theme-switch > button:not([aria-pressed="true"]) svg { scale: .9; }
+@media (max-width: 480px) {
+  .prefs { margin-block: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch { transition: none; }
+  .theme-switch svg { transition: scale 320ms cubic-bezier(.3, 1.8, .5, 1); }
+  .prefs-toggle { transition: color 200ms ease-out, background-color 200ms ease-out, scale 260ms cubic-bezier(.3, 1.8, .5, 1); }
+  .prefs-toggle circle { transition: translate 420ms cubic-bezier(.3, 1.4, .4, 1), fill 200ms ease-out; }
+  .version-stack { transition: opacity 260ms ease-out; }
+  /* Opening: rows rise nearest-first, then each option follows left to right.
+     Closing runs the same steps backwards, so the last thing in is the first out. */
+  .prefs-panel { transition: visibility 0s; }
+  .prefs-row {
+    --step: calc(var(--row) * 60ms);
+    transition: opacity 260ms ease-out var(--step), translate 420ms cubic-bezier(.2, .9, .25, 1.1) var(--step), scale 420ms cubic-bezier(.2, .9, .25, 1.1) var(--step);
+  }
+  .prefs-row .pill-switch > * {
+    --step: calc(var(--row) * 60ms + 70ms + var(--option, 0) * 45ms);
+    transition: color 200ms ease-out, transform var(--press), opacity 220ms ease-out var(--step), translate 380ms cubic-bezier(.2, .9, .25, 1.1) var(--step);
+  }
+  .prefs-row .pill-switch > :nth-child(2) { --option: 1; }
+  .prefs-row .pill-switch > :nth-child(3) { --option: 2; }
+  .prefs-row .pill-switch > :nth-child(4) { --option: 3; }
+  .prefs:not([data-open]) .prefs-panel { transition: visibility 0s 420ms; }
+  .prefs:not([data-open]) .prefs-row {
+    --step: calc((var(--rows) - 1 - var(--row)) * 50ms + 90ms);
+    transition: opacity 200ms ease-in var(--step), translate 260ms cubic-bezier(.5, 0, .8, .4) var(--step), scale 260ms cubic-bezier(.5, 0, .8, .4) var(--step);
+  }
+  .prefs:not([data-open]) .prefs-row .pill-switch > * {
+    --step: calc((2 - var(--option, 0)) * 35ms);
+    transition: opacity 160ms ease-in var(--step), translate 200ms ease-in var(--step);
+  }
+}
+/* Coming back to a page already seen in this visit: its entrance lands at once instead of replaying. */
+.work-two[data-settled] .intro-word,
+.work-two[data-settled] .mosaic li .canvas-card,
+.work-two[data-settled] .mosaic li .canvas-card::before,
+.work-two[data-settled] .mosaic li .project-artwork,
+.work-two[data-settled] .project-index li { animation-duration: .01ms !important; animation-delay: 0s !important; }

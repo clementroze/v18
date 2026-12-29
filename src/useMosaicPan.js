@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { reducedMotion as reduced } from './settings';
 
 const zoomLimits = { min: .7, max: 1.6 };
 const maxZoomStretch = .035;
@@ -6,8 +7,29 @@ const flickWindow = 100;
 const maxFlickSpeed = 2.4; // CSS pixels per millisecond
 const glideProjection = 135; // milliseconds of travel at release speed
 const springDuration = 560;
-const greetingThreshold = 600;
+const greetingThreshold = 600; // reduced motion: wheel travel past the top
+// The greeting fades in across this much rubber-band stretch past the top.
+const greetingStart = 12;
+const greetingFull = 54;
+// Pulling further stacks another line on top; each needs this much more travel.
+const greetingStep = 320;
+const greetings = [
+  'hi there :)',
+  'hello',
+  'heyyy',
+  "how's it going",
+  'still scrolling?',
+  "there's nothing up here",
+  'really, this is the top',
+  'the work is the other way ↓',
+  'ok, you win',
+  'you can stop now :)',
+];
 export const layoutSwitchThreshold = 64;
+// Clear space between the last row of tiles and the footer.
+const footerGap = 96;
+const stretchLimit = 80;
+const stretchGain = .45;
 
 function axis() {
   return { position: 0, min: 0, max: 0 };
@@ -19,14 +41,13 @@ function clamp(axis, value) {
 
 function moveAxis(axis, delta, reduced) {
   // Map finger travel to a bounded stretch, and undo the mapping on reversal.
-  const limit = 80;
   const edge = clamp(axis, axis.position);
-  const stretch = Math.min(limit - .01, Math.abs(axis.position - edge));
-  const raw = edge + Math.sign(axis.position - edge) * stretch / (.45 * (1 - stretch / limit));
+  const stretch = Math.min(stretchLimit - .01, Math.abs(axis.position - edge));
+  const raw = edge + Math.sign(axis.position - edge) * stretch / (stretchGain * (1 - stretch / stretchLimit));
   const next = raw + delta;
   const bound = clamp(axis, next);
   const excess = next - bound;
-  axis.position = reduced ? bound : bound + excess * .45 / (1 + Math.abs(excess) * .45 / limit);
+  axis.position = reduced ? bound : bound + excess * stretchGain / (1 + Math.abs(excess) * stretchGain / stretchLimit);
 }
 
 function panSpring(axis, velocity) {
@@ -52,14 +73,16 @@ export default function useMosaicPan(artworkStart, offsets) {
     const viewport = plane.parentElement;
     const intro = viewport.querySelector('.intro');
     const greeting = viewport.querySelector('.canvas-greeting');
+    const footer = viewport.querySelector('.canvas-footer');
     const surface = viewport.parentElement;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const x = axis(), y = axis();
     let pointer = null, lastX = 0, lastY = 0;
     const dragSamples = [];
     let startX = 0, startY = 0, dragging = false;
     let frame = 0, wheelTimer;
-    let topPull = 0, greetingTimer;
+    let topPull = 0, greetingTimer, greetingPull = null, greetingLine = 0;
+    // Each stacked line pushes the page down by its own height, so there is always room for the next.
+    let shift = 0, shiftTo = 0, shiftFrame = 0, shiftAt = 0;
 
     let scale = 1.3;
     x.position = viewport.clientWidth * (1 - scale) / 2;
@@ -68,15 +91,78 @@ export default function useMosaicPan(artworkStart, offsets) {
     let previousGestureScale = null;
     let extent;
     let canvasTop = 0;
+    // The footer sits below the tiles and rides the vertical pan only, so it stays put sideways.
+    let footerTop = 0, footerHeight = 0;
 
     const header = surface.parentElement.querySelector(':scope > header');
 
     function paint() {
       offsets.current.grid = -y.position;
       surface.toggleAttribute('data-scrolled', offsets.current.grid >= layoutSwitchThreshold);
+      // Once the layout switch has appeared it stays, in either layout, until the footer.
+      offsets.current.switch ||= offsets.current.grid >= layoutSwitchThreshold;
+      surface.toggleAttribute('data-switch', offsets.current.switch);
       header.style.setProperty('--work-nav-shade', Math.min(1, Math.max(0, -y.position / 64)));
       intro.style.transform = 'translateY(' + y.position + 'px)';
       plane.style.transform = 'translate3d(' + x.position + 'px, ' + y.position + 'px, 0) scale(' + scale + ')';
+      footer.style.transform = 'translate3d(0, ' + (footerTop + y.position) + 'px, 0)';
+      surface.toggleAttribute('data-at-footer', footerTop + y.position < viewport.clientHeight + 24);
+      paintGreeting();
+    }
+    // The greeting rides the same stretch as the canvas, so it is drawn out by
+    // the pull and leaves on the same spring when the canvas is released.
+    function paintShift() {
+      // The push rides the greeting's fade, so the page comes home with it on release.
+      const offset = shift * Math.min(1, greetingPull || 0);
+      intro.style.translate = plane.style.translate = offset ? '0 ' + offset + 'px' : '';
+    }
+    function easeShift(now) {
+      const elapsed = Math.min(64, Math.max(0, now - shiftAt));
+      shiftAt = now;
+      shift += (shiftTo - shift) * (1 - Math.exp(-elapsed / 85));
+      if (Math.abs(shiftTo - shift) < .3) shift = shiftTo;
+      paintShift();
+      shiftFrame = shift === shiftTo ? 0 : requestAnimationFrame(easeShift);
+    }
+    function paintGreeting() {
+      const pull = reduced.matches ? 0 : Math.max(0, (y.position - greetingStart) / (greetingFull - greetingStart));
+      if (pull === greetingPull) return;
+      greetingPull = pull;
+      if (!pull) {
+        greeting.style.cssText = '';
+        greetingLine = 0;
+        cancelAnimationFrame(shiftFrame);
+        shift = shiftTo = shiftFrame = 0;
+        paintShift();
+        // The first line is React's text node; the stacked ones are ours.
+        greeting.replaceChildren(greeting.lastChild);
+        return;
+      }
+      // Undo the rubber band to read how far the pull has really travelled.
+      // Lines only stack up, so the spring home doesn't flick back through them.
+      const stretch = Math.min(stretchLimit - .01, y.position);
+      const travel = stretch / (stretchGain * (1 - stretch / stretchLimit));
+      const fullTravel = greetingFull / (stretchGain * (1 - greetingFull / stretchLimit));
+      const line = Math.min(greetings.length - 1, Math.floor(Math.max(0, travel - fullTravel) / greetingStep));
+      if (line > greetingLine) {
+        const next = document.createElement('span');
+        next.textContent = greetings[++greetingLine];
+        greeting.prepend(next);
+        // The new line opens at the top and eases the earlier ones, and the page, down.
+        const height = next.offsetHeight + parseFloat(getComputedStyle(next).marginBottom);
+        next.animate([{ opacity: 0, filter: 'blur(3px)', marginTop: -height + 'px' }, {}],
+          { duration: 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        shiftTo += height;
+        if (!shiftFrame) {
+          shiftAt = performance.now();
+          shiftFrame = requestAnimationFrame(easeShift);
+        }
+      }
+      const shown = Math.min(1, pull);
+      greeting.style.opacity = shown;
+      greeting.style.filter = shown < 1 ? 'blur(' + (1 - shown) * 4 + 'px)' : 'none';
+      greeting.style.transform = 'translateY(' + (pull - 1) * 8 + 'px) scale(' + (.92 + .08 * shown) + ')';
+      paintShift();
     }
     function stop() {
       cancelAnimationFrame(frame);
@@ -86,11 +172,13 @@ export default function useMosaicPan(artworkStart, offsets) {
       x.min = viewport.clientWidth - extent.right * scale;
       x.max = -extent.left * scale;
       if (x.min > x.max) x.min = x.max = (x.min + x.max) / 2;
-      y.min = Math.min(-canvasTop, viewport.clientHeight - canvasTop - extent.bottom * scale);
+      footerTop = canvasTop + extent.bottom * scale + footerGap;
+      y.min = Math.min(-canvasTop, viewport.clientHeight - footerTop - footerHeight);
     }
     function measure() {
       stop();
       canvasTop = plane.offsetTop;
+      footerHeight = footer.offsetHeight;
       const origin = plane.getBoundingClientRect();
       const boxes = [...plane.querySelectorAll('.mosaic li')].map(tile => tile.getBoundingClientRect());
       extent = {
@@ -156,11 +244,11 @@ export default function useMosaicPan(artworkStart, offsets) {
       greeting.removeAttribute('data-shown');
     }
     function move(dx, dy) {
-      // Count deliberate pulls beyond the top, independent of spring resistance.
+      // Without the stretch, count deliberate pulls beyond the top instead.
       const pastTop = Math.min(0, y.position) + dy;
       moveAxis(x, dx, reduced.matches);
       moveAxis(y, dy, reduced.matches);
-      if (dy && (topPull || pastTop > 0)) {
+      if (reduced.matches && dy && (topPull || pastTop > 0)) {
         clearTimeout(greetingTimer);
         if (y.position < 0) hideGreeting();
         else {
@@ -241,7 +329,8 @@ export default function useMosaicPan(artworkStart, offsets) {
       }
     }
     function down(event) {
-      if (!event.isPrimary || event.button !== 0) return;
+      // The footer's own controls keep their gestures; the rest of it still pans.
+      if (!event.isPrimary || event.button !== 0 || event.target.closest('.version-stack, .prefs')) return;
       stop();
       pointer = event.pointerId;
       lastX = event.clientX;
@@ -288,6 +377,7 @@ export default function useMosaicPan(artworkStart, offsets) {
       settle(dx * carry, dy * carry);
     }
     function key(event) {
+      if (event.target.closest('.canvas-footer')) return;
       if (['+', '=', '-'].includes(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
         stop();
@@ -321,7 +411,12 @@ export default function useMosaicPan(artworkStart, offsets) {
       stopZoomReturn();
     }, options);
     surface.addEventListener('focusin', event => {
-      if (event.target.matches(':focus-visible')) centerTileIfHidden(event);
+      if (!event.target.matches(':focus-visible')) return;
+      if (footer.contains(event.target)) {
+        stop();
+        y.position = y.min;
+        paint();
+      } else centerTileIfHidden(event);
     }, options);
     surface.addEventListener('click', event => {
       if (!dragging || !event.detail) return;
@@ -344,6 +439,7 @@ export default function useMosaicPan(artworkStart, offsets) {
     observer.observe(viewport);
     observer.observe(intro);
     observer.observe(plane);
+    observer.observe(footer);
 
     // Keep the card's place in the stagger, but give late images the full reveal.
     function revealArtwork(tile, start) {
@@ -390,6 +486,7 @@ export default function useMosaicPan(artworkStart, offsets) {
       stop();
       stopZoomReturn();
       clearTimeout(greetingTimer);
+      cancelAnimationFrame(shiftFrame);
       observer.disconnect();
       reveal.disconnect();
       controller.abort();

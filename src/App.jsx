@@ -1,4 +1,5 @@
 import PillSwitch from './PillSwitch';
+import Preferences from './Preferences';
 import VersionStack from './VersionStack';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import useMosaicPan from './useMosaicPan';
@@ -11,12 +12,13 @@ import ProjectArtwork from './ProjectArtwork';
 import { canvasStudies, craftTiles, galleryEntry, galleryOrigin, studyFor } from './studies';
 
 import About from './About';
+import { reducedMotion } from './settings';
 
-function SiteNav({ label }) {
+function SiteNav({ label, path }) {
   return (
     <nav aria-label={label}>
-      <a href="/" aria-current={location.pathname !== "/about" ? "page" : undefined}>Work</a>
-      <a href="/about" aria-current={location.pathname === "/about" ? "page" : undefined}>About</a>
+      <a href="/" aria-current={path !== "/about" ? "page" : undefined}>Work</a>
+      <a href="/about" aria-current={path === "/about" ? "page" : undefined}>About</a>
     </nav>
   );
 }
@@ -26,14 +28,15 @@ const introWords = 'Clément designs and builds web experiences that are'.split(
 const wordStep = 58;
 const headlineDuration = 640;
 const headlineDelay = index => index * wordStep + (index >= introWords.length ? 55 : 0);
-const artworkStart = .75 * (headlineDelay(introWords.length + 6) + headlineDuration);
+// The first card image arrives while the headline's second line is still coming in.
+const artworkStart = headlineDelay(introWords.length + 2);
 
 function Introduction({ id = 'intro-title' }) {
   function reveal(content, index) {
     return <span className="intro-word" style={{ '--reveal-delay': headlineDelay(index) + 'ms' }}>{content}</span>;
   }
   function quality(icon, label, index) {
-    return <>{reveal(<img src={'/icons/' + icon + '.svg'} alt="" />, index)}{' '}{reveal(label, index + 1)}</>;
+    return <>{reveal(<i className="intro-icon" aria-hidden="true" style={{ '--icon': `url(/icons/${icon}.svg)` }} />, index)}{' '}{reveal(label, index + 1)}</>;
   }
   const qualitiesStart = introWords.length;
   return (
@@ -55,20 +58,31 @@ function Introduction({ id = 'intro-title' }) {
 
 const terraceTiles = [...canvasStudies, ...craftTiles];
 
-function WorkCanvas({ study, closeStudy }) {
-  const [layout, setLayout] = useState('initial');
+function WorkCanvas({ study, closeStudy, settled }) {
+  // Switching layout is its own animation, so the skip only covers the layout the page came back in.
+  const [switched, setSwitched] = useState(false);
+  // Open in the layout the visitor last chose. Grid keeps its first-load state.
+  const [layout, setLayout] = useState(() => {
+    try { return localStorage.getItem('work-layout') === 'row' ? 'row' : 'initial'; } catch { return 'initial'; }
+  });
   const rows = layout === 'row';
   const offsets = useRef({ grid: 0, row: null });
   const plane = useMosaicPan(artworkStart, offsets);
+  // The layout switch may have first appeared in the other layout; the grid picks that up on return.
+  useLayoutEffect(() => {
+    plane.current.closest('.work-two').toggleAttribute('data-switch', !!offsets.current.switch);
+  }, [layout, plane]);
   function changeLayout(next) {
     if ((next === 'row') === rows) return;
     plane.current.dispatchEvent(new Event('canvasfreeze', { bubbles: true }));
     setLayout(next);
+    setSwitched(true);
+    try { localStorage.setItem('work-layout', next); } catch { /* Private mode: the choice lasts for this visit. */ }
   }
   const origin = study && galleryOrigin(study, galleryEntry(study, location.search));
   return (
     <>
-    <main className="work-two work-grid" data-layout={layout} inert={study || rows ? true : undefined} tabIndex={0} aria-label="Work canvas. Scroll, drag, or use arrow keys to pan. Pinch, hold Command while scrolling, or use plus and minus to zoom.">
+    <main className="work-two work-grid" data-layout={layout} data-settled={settled ? '' : undefined} inert={study || rows ? true : undefined} tabIndex={0} aria-label="Work canvas. Scroll, drag, or use arrow keys to pan. Pinch, hold Command while scrolling, or use plus and minus to zoom.">
       <div className="canvas-viewport">
         <span className="canvas-greeting" aria-hidden="true">hi there :)</span>
         <Introduction />
@@ -88,9 +102,10 @@ function WorkCanvas({ study, closeStudy }) {
             })}
           </ul>
         </section>
+        <div className="canvas-footer"><Footer /></div>
       </div>
     </main>
-    {rows && <WorkRows study={study} offsets={offsets} footer={<Footer />}><Introduction id="row-intro-title" /></WorkRows>}
+    {rows && <WorkRows study={study} offsets={offsets} footer={<Footer />} settled={settled && !switched} switched={switched}><Introduction id="row-intro-title" /></WorkRows>}
     {!study && <PillSwitch label="Work layout">
       <button type="button" aria-pressed={!rows} onClick={() => changeLayout('grid')}>Grid</button>
       <button type="button" aria-pressed={rows} onClick={() => changeLayout('row')}>Row</button>
@@ -106,15 +121,15 @@ function Footer() {
     <footer>
       <nav aria-label="Contact">
         <span>Contact</span>
-        <a href="mailto:cpr58@cornell.edu">Email</a>
-        <a href="https://x.com/TheBookie0">Twitter</a>
-        <a href="https://dribbble.com/clementroze">Dribbble</a>
-        <a href="https://www.linkedin.com/in/clementroze">LinkedIn</a>
-        <a href="/Clement-Roze-Resume.pdf">Résumé</a>
+        <a href="mailto:cpr58@cornell.edu" target="_blank" rel="noopener noreferrer">Email</a>
+        <a href="https://www.linkedin.com/in/clementroze" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://x.com/TheBookie0" target="_blank" rel="noopener noreferrer">Twitter</a>
+        <a href="https://dribbble.com/clementroze" target="_blank" rel="noopener noreferrer">Dribbble</a>
+        <a href="/Clement-Roze-Resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>
       </nav>
       <div className="footer-archive">
         <VersionStack />
-        <span>© 2026 Clément Rozé</span>
+        <div className="footer-meta"><span>© 2027 Clément Rozé</span><Preferences /></div>
       </div>
     </footer>
   );
@@ -122,6 +137,10 @@ function Footer() {
 
 export default function App() {
   const [route, setRoute] = useState(location.pathname);
+  // Where a Work/About click is heading, so the nav highlight can start across while the page fades out.
+  const [heading, setHeading] = useState(null);
+  // Pages whose entrance has already played since this tab loaded. A reload or a new tab starts empty.
+  const seen = useRef(new Set());
   const study = studyFor(route);
   const ref = useRef(null);
   const flight = useRef(null);
@@ -131,6 +150,17 @@ export default function App() {
     // Release the outgoing fade before the destination paints.
     exit.current?.cancel();
     exit.current = null;
+    // A page that skips its staggered entrance still arrives softly: one fade, out of a slight
+    // blur and rise, for the whole page at once. Not on the About wrapper itself, which holds
+    // the fixed section switch and would drag it along.
+    if (seen.current.has(about ? 'about' : 'work') && !reducedMotion.matches) {
+      for (const part of ref.current.querySelectorAll(':scope > .work-two:not([inert]), .about > .reader, :scope > footer')) {
+        part.animate([
+          { opacity: 0, filter: 'blur(4px)', translate: '0 6px' },
+          { opacity: 1, filter: 'blur(0)', translate: '0 0' },
+        ], { duration: 380, easing: 'cubic-bezier(.32,.12,.28,1)' });
+      }
+    }
   }, [route]);
   const transitionStudy = useCallback((destination, historyMode, tile) => {
     const page = ref.current;
@@ -152,7 +182,7 @@ export default function App() {
         (row || card)?.focus({ preventScroll: true });
       }
     };
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!document.startViewTransition || reducedMotion.matches) {
       commit();
       return;
     }
@@ -194,6 +224,7 @@ export default function App() {
 
   useEffect(() => {
     const sync = () => {
+      if ((location.pathname === '/about') !== about) seen.current.add(about ? 'about' : 'work');
       exit.current?.cancel();
       exit.current = null;
       if (!about && (studyFor(location.pathname) || (study && location.pathname !== '/about')))
@@ -238,31 +269,36 @@ export default function App() {
     if (location.pathname === destination) {
       exit.current?.cancel();
       exit.current = null;
+      setHeading(null);
       return;
     }
     if (exit.current) return;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setHeading(destination);
+    if (!reducedMotion.matches) {
       const fade = ref.current.animate([
         { '--content-opacity': '1' },
-        { '--content-opacity': '0', offset: 0.82 },
+        { '--content-opacity': '0', offset: 0.85 },
         { '--content-opacity': '0' },
-      ], { duration: 850, easing: 'cubic-bezier(.45, 0, .35, 1)', fill: 'forwards' });
+      ], { duration: 400, easing: 'cubic-bezier(.45, 0, .35, 1)', fill: 'forwards' });
       exit.current = fade;
       try {
         await fade.finished;
       } catch {
+        setHeading(null);
         return; // Another navigation cancelled this exit.
       }
 
     }
+    seen.current.add(about ? 'about' : 'work');
     window.scrollTo({ top: 0, behavior: 'instant' });
     history.pushState(null, '', destination);
     setRoute(destination);
+    setHeading(null);
   }
   return (
     <div ref={ref} className="page" onClick={navigate} onPointerDown={setPressOrigin}>
-      <header><SiteNav label="Primary" /></header>
-      {about ? <About /> : <WorkCanvas study={study} closeStudy={closeStudy} />}
+      <header><div className="nav-blur" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div><SiteNav label="Primary" path={heading ?? route} /></header>
+      {about ? <About settled={seen.current.has('about')} /> : <WorkCanvas study={study} closeStudy={closeStudy} settled={seen.current.has('work')} />}
       {about && <Footer />}
     </div>
   );

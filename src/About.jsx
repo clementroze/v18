@@ -2,11 +2,12 @@ import { layoutSwitchThreshold } from './useMosaicPan';
 import PillSwitch from './PillSwitch';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Bio, { RevealWords } from './Bio';
+import { reducedMotion } from './settings';
 
 const sections = ['Bio', 'Work experience', 'Clients', 'Activities', 'Beyond', 'Contact'];
 const experience = [
   ['Freelance Designer', '', 'Present'],
-  ['Design Intern', 'Rilla', '2027'],
+  ['Incoming Design Intern', 'Rilla', '2027'],
   ['Design Intern', 'IBM', '2026'],
   ['Design Intern', 'frog', '2025'],
   ['Design Intern', 'Replit', '2022 - 2024'],
@@ -16,10 +17,10 @@ const clients = [
   'Monarcha', 'Deadline', 'ROZE Clinics', 'Hyperform', 'OSS Capital',
 ];
 const activities = [
-  ['Design Consulting at Cornell', '', 'Project Manager, Instructor, Vice President'],
-  ['Cornell Digital Tech & Innovation', '', 'Designer'],
-  ['Cornell UX Design', '', 'Newsletter Lead'],
-  ['WVBR 93.5 FM', '', 'Web Director'],
+  ['Design Consulting at Cornell', '', 'Project Manager, Instructor, Vice President', 'https://designconsultingcornell.com/'],
+  ['Cornell Digital Tech & Innovation', '', 'Full Team Lead', 'https://cornelldti.org/'],
+  ['Cornell UX Design', '', 'Newsletter Lead', 'https://cudesign.beehiiv.com/'],
+  ['WVBR 93.5 FM', '', 'Web Director', 'https://cornellmediaguild.org/'],
 ];
 const beyond = {
   'How did I get here?': "My journey started in 7th grade, when we were learning Python as part of a CS class. I always found it fascinating how typing a few commands would lead to outputs on the black terminal screen. The following year, we did a module on HTML/CSS/JS and that felt like an even bigger leap! Instead of just white text on the black terminal screen, you could create shapes, colors, images, and more! I enjoyed it so much that I started exploring web design more deeply, which eventually led me to discover the world of UI/UX design.\n\nSince then, design has been my main focus, but I've always kept the technical side close. Being able to actually build what I design feels like a superpower that closes the gap between an idea and a finished product.\n\nThat mindset led me to my first professional experience: interning at Replit at 15 years old. I spent three years there, working during the summers and part-time throughout high school, and those years shaped me immensely. They deepened my technical knowledge and I consider many of my design opinions to have been formed at Replit.\n\nI still remember the first time I shipped code to production. It was a one-line change: adding an icon to a button component. Tiny in scope, but incredibly meaningful to me. Seeing something I had contributed become part of a real product—and being able to point to that specific change—was just so rewarding!",
@@ -49,22 +50,28 @@ const beyond = {
 function Entries({ title, entries }) {
   return <section id={title.toLowerCase().replace(' ', '-')}>
     <h2>{title}</h2>
-    <dl>{entries.map(([role, company, detail]) => <div key={role + company}>
-      <dt>{role}{company && <><br />{company}</>}</dt><dd>{detail}</dd>
+    <dl>{entries.map(([role, company, detail, url]) => <div key={role + company}>
+      <dt>{url
+        // Entries with a site link out; the arrow only shows once the title is hovered or focused.
+        ? <a className="entry-link" href={url} target="_blank" rel="noopener noreferrer">{role}
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" /></svg>
+          <span className="visually-hidden"> (opens in a new tab)</span></a>
+        : <>{role}{company && <><br />{company}</>}</>}</dt><dd>{detail}</dd>
     </div>)}</dl>
   </section>;
 }
 
-export default function About() {
+export default function About({ settled }) {
   const [active, setActive] = useState('bio');
   const reader = useRef(null);
   const scrollingTo = useRef(null);
   useLayoutEffect(() => {
     const page = reader.current.closest('.page');
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches || !window.IntersectionObserver) return;
+    const motion = reducedMotion;
+    // Already seen in this visit: everything is simply there, no scroll reveal.
+    if (settled || motion.matches || !window.IntersectionObserver) return;
     const pieces = page.querySelectorAll(
-      '.bio-paragraph > span, .reader h2, .reader dt, .reader dd, .client-list li, .reader summary, .beyond-copy :is(p, li) span, .contact-links a, footer a, footer span'
+      '.bio-paragraph > span, .reader h2, .reader dt, .reader dd, .client-list li, .reader summary, .beyond-copy :is(p, li) span, .contact-links a, footer a, footer span, footer .prefs-toggle'
     );
     const nextStart = new Map();
     const bio = page.querySelector('#bio');
@@ -82,7 +89,7 @@ export default function About() {
 
     function applyRate() {
       for (const animation of page.getAnimations({ subtree: true })) {
-        if (animation.animationName === 'text-focus-in' || animation.animationName === 'about-divider-fade') {
+        if (animation.animationName === 'text-focus-in') {
           animation.updatePlaybackRate(rate);
         }
       }
@@ -148,21 +155,47 @@ export default function About() {
       if (piece.closest('footer')) footerObserver.observe(piece);
       else observer.observe(piece);
     }
-    // Opening an accordion uses the case study's text focus-in (shorter, softer blur), one paragraph or bullet at a time.
-    function onToggle(event) {
-      if (!event.target.matches('details[open]')) return;
-      for (const word of event.target.querySelectorAll('.beyond-copy span[data-reveal]')) {
-        observer.unobserve(word);
-        delete word.dataset.reveal;
-        word.style.removeProperty('--reveal-delay');
-      }
-      event.target.querySelectorAll('.beyond-copy :is(p, li)').forEach((item, index) => item.animate(
-        [
-          { opacity: 0, filter: 'blur(2px)', translate: '0 clamp(4px, .3em, 8px)' },
-          { opacity: 1, filter: 'blur(0)', translate: '0 0' },
-        ],
-        { duration: 280, delay: index * 16, easing: 'cubic-bezier(.32,.12,.28,1)', fill: 'backwards' }
-      ));
+    // Accordions open and close by animating their real height, so the motion is the
+    // same in every browser and can be reversed mid-way without a jump.
+    const running = new WeakMap();
+    function onAccordion(event) {
+      const summary = event.target.closest('.reader summary');
+      if (!summary) return;
+      event.preventDefault();
+      const details = summary.parentElement;
+      const copy = details.querySelector('.beyond-copy');
+      const opening = !details.open || details.hasAttribute('data-closing');
+      const from = details.open ? copy.getBoundingClientRect().height : 0;
+      running.get(details)?.forEach(animation => animation.cancel());
+      details.open = true;
+      // The icon follows this attribute, so it turns back as the close starts, not when it ends.
+      details.toggleAttribute('data-closing', !opening);
+      const full = copy.scrollHeight;
+      const to = opening ? full : 0;
+      const duration = (opening ? 480 : 380) * Math.max(.6, Math.abs(to - from) / (full || 1));
+      const size = copy.animate({ height: [from + 'px', to + 'px'] },
+        { duration, easing: 'cubic-bezier(.3,0,.15,1)', fill: 'forwards' });
+      // Opacity and a short rise only: blurring long paragraphs while the height moves is what stuttered.
+      const fades = opening
+        ? [...copy.querySelectorAll('p, li')].map((item, index) => item.animate(
+          [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }],
+          { duration: 520, delay: 70 + Math.min(index, 8) * 28, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }
+        ))
+        : [copy.animate({ opacity: [1, 0] }, { duration: duration * .7, easing: 'ease-out', fill: 'forwards' })];
+      const animations = [size, ...fades];
+      running.set(details, animations);
+      size.onfinish = () => {
+        if (!opening) {
+          details.open = false;
+          details.removeAttribute('data-closing');
+          for (const animation of animations) animation.cancel();
+        } else size.cancel();
+        running.delete(details);
+      };
+    }
+    // A second or third quick click would select the title's word or line. A single press and a drag still select.
+    function keepClicksFromSelecting(event) {
+      if (event.detail > 1 && event.target.closest('.reader summary')) event.preventDefault();
     }
     function clear() {
       window.removeEventListener('scroll', trackScroll);
@@ -176,11 +209,13 @@ export default function About() {
       }
     }
     window.addEventListener('scroll', trackScroll, { passive: true });
-    page.addEventListener('toggle', onToggle, true);
+    page.addEventListener('click', onAccordion);
+    page.addEventListener('mousedown', keepClicksFromSelecting);
     motion.addEventListener('change', clear);
     return () => {
       clear();
-      page.removeEventListener('toggle', onToggle, true);
+      page.removeEventListener('click', onAccordion);
+      page.removeEventListener('mousedown', keepClicksFromSelecting);
       motion.removeEventListener('change', clear);
     };
   }, []);
@@ -189,9 +224,19 @@ export default function About() {
     const about = pane.parentElement;
     const footer = about.nextElementSibling;
     function update() {
-      const nearFooter = footer.getBoundingClientRect().top <= window.innerHeight + 24;
-      about.toggleAttribute('data-scrolled', window.scrollY >= layoutSwitchThreshold && !nearFooter);
       const start = parseFloat(getComputedStyle(pane.firstElementChild).scrollMarginTop) || 48;
+      // The switch stays through Contact, where its own button lands, at every width. It leaves
+      // only once the page is scrolled on into the footer and the footer's columns run under it.
+      const pill = about.firstElementChild.getBoundingClientRect();
+      const pastContact = pane.lastElementChild.getBoundingClientRect().top < start - 24;
+      const onFooter = pastContact && footer.getBoundingClientRect().top < pill.bottom
+        && [...footer.children].some(block => {
+          const rect = block.getBoundingClientRect();
+          return rect.right > pill.left - 8 && rect.left < pill.right + 8;
+        });
+      // It also bows out just before the very bottom of the page, where the footer sits low.
+      const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      about.toggleAttribute('data-scrolled', window.scrollY >= layoutSwitchThreshold && !onFooter && remaining > 96);
       const passed = [...pane.children].filter(section => section.getBoundingClientRect().top <= start + 2);
       const atEnd = pane.lastElementChild.getBoundingClientRect().top <= Math.max(start + 2, window.innerHeight * .25);
       const current = atEnd ? 'contact' : passed.at(-1)?.id || 'bio';
@@ -239,16 +284,16 @@ export default function About() {
       </section>
       <Entries title="Activities" entries={activities} />
       <section id="beyond"><h2>Beyond</h2>{Object.entries(beyond).map(([title, copy]) =>
-        <details key={title} open={title === 'Sports'}><summary>{title}</summary><div className="beyond-copy">{Array.isArray(copy)
+        <details key={title}><summary>{title}</summary><div className="beyond-copy">{Array.isArray(copy)
           ? <ul>{copy.map(item => <li key={item}><RevealWords copy={item} /></li>)}</ul>
           : <p><RevealWords copy={copy} /></p>}</div></details>
       )}</section>
       <section id="contact"><h2>Contact</h2><div className="contact-links">
-        <a href="https://www.linkedin.com/in/clementroze">LinkedIn</a>
-        <a href="https://x.com/TheBookie0">Twitter</a>
-        <a href="mailto:cpr58@cornell.edu">Email</a>
-        <a href="/Clement-Roze-Resume.pdf">Résumé</a>
-        <a href="https://replit.com/@TheBookie0">Replit</a>
+        <a href="mailto:cpr58@cornell.edu" target="_blank" rel="noopener noreferrer">Email</a>
+        <a href="https://www.linkedin.com/in/clementroze" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://x.com/TheBookie0" target="_blank" rel="noopener noreferrer">Twitter</a>
+        <a href="https://dribbble.com/clementroze" target="_blank" rel="noopener noreferrer">Dribbble</a>
+        <a href="/Clement-Roze-Resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>
       </div></section>
     </article>
   </main>;

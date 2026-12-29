@@ -40,3 +40,9 @@ deploymentTarget = "static"
 build = ["npm", "run", "build"]
 publicDir = "dist"
 run = ["npm", "run", "start"]
+
+# Single-page app: every route that is not a real file is served by index.html,
+# so /about and case study links load directly and survive a reload.
+[[deployment.rewrites]]
+from = "/*"
+to = "/index.html"

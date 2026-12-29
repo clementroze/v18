@@ -1,3 +1,5 @@
+import { reducedMotion as reduced } from './settings';
+
 const closeScale = .5;
 // Ctrl+wheel has no end event. Allow a short pause between trackpad samples.
 const wheelGap = 220;
@@ -12,7 +14,6 @@ function distance(touches) {
 export default function listenForStudyPinch(page, close) {
   const events = new AbortController();
   const options = { capture: true, passive: false, signal: events.signal };
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let gesture = null;
   let wheelTimer;
   let rebound;
